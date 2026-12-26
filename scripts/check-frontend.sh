@@ -113,6 +113,8 @@ grep -Fq 'buildExport' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'id=favExportBtn' dist/apps/nsite-index/index.html
 grep -Fq 'id=exportWhat' dist/apps/nsite-index/index.html
 grep -Fq 'Remove from favorites' dist/apps/nsite-index/index.html
+grep -Fq 'App.hidden' dist/apps/nsite-index/nsite-volunteer.js
+grep -Fq 'Sites you hid with Hide or Hide family are skipped' dist/apps/nsite-index/index.html
 grep -Fq 'onlyFavorites' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'id="help"' dist/templates/mini-app/index.html
 grep -Fq '[data-skin="daylight"]' dist/templates/mini-app/skin.css

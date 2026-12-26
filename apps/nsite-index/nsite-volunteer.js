@@ -115,9 +115,11 @@
   function queue(ignoreFailed) {
     var cfg = window.NsiteTestConfig || {};
     var notes = App.notes();
+    var hid = App.hidden ? App.hidden() : null;
     var out = App.sites().filter(function (s) {
       if (cfg.siteKey && s.key !== cfg.siteKey) return false;
       if (s.unknown || s.unavailable || s.spam) return false;
+      if (hid && (hid.sites.indexOf(s.key) >= 0 || (hid.byKey[s.key] && hid.families.indexOf(hid.byKey[s.key]) >= 0))) return false;
       var ev = App.eventFor(s);
       if (!hasIndex(ev)) return false;
       if (!serversFor(ev).length) return false;
