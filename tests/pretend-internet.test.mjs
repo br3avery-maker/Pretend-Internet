@@ -378,7 +378,7 @@ test('Nsite Index missing descriptions and whole-index export cover every record
   const csv = nsiteCore.exportToCsv(out);
   const lines = csv.trim().split('\r\n');
   assert.equal(lines.length, 4, 'CSV header plus one row per record');
-  assert.match(lines[0], /^familyId,familyName,familyVersionCount,recordId,name,d,authorNpub,date,declaredDescription,rowDescription,rowDescriptionSource,loadState,screenshotSha256,downloaded$/);
+  assert.match(lines[0], /^familyId,familyName,familyVersionCount,recordId,name,d,authorNpub,date,declaredDescription,rowDescription,rowDescriptionSource,loadState,crawlerStatus,crawlerStatusLabel,crawlerReason,screenshotSha256,downloaded$/);
   assert.ok(lines.some((l) => l.includes('Plain') && l.includes('crawler') && l.includes(shot.sha256)));
   assert.equal(JSON.parse(JSON.stringify(out)).counts.records, 3, 'export is valid JSON');
 });
@@ -420,6 +420,64 @@ test('Nsite Index favorites export keeps only starred families and sites', () =>
 
   const none = nsiteCore.buildExport(sites, () => [], { onlyFavorites: true, isFavorite: () => false });
   assert.deepEqual([none.counts.records, none.counts.families, none.records.length, none.families.length], [0, 0, 0, 0]);
+});
+
+test('Nsite Index crawler status tags cover failed, too-big, empty and removed reads', () => {
+  const site = { key: 'k'.repeat(64) + ':demo', d: 'demo', fp: 'f'.repeat(64), title: 'Demo', npub: 'npub1demo' };
+  const event = { id: '1'.repeat(64), kind: 35128, pubkey: 'a'.repeat(64) };
+  const shot = { url: 'https://blossom.ditto.pub/' + 'b'.repeat(64) + '.jpg', sha256: 'b'.repeat(64), w: 390, h: 844, bytes: 900, mime: 'image/jpeg' };
+  const crawl = (opts) => {
+    const tpl = nsiteCore.buildCrawlerTemplate({ site, event, screenshot: shot, bytes: 10, ms: 5, createdAt: 60, ...opts });
+    return nsiteCore.parseNoteEvent({ ...tpl, id: (opts && opts.eid) || '5'.repeat(64), pubkey: 'd'.repeat(64) });
+  };
+  const statusOf = (opts) => nsiteCore.crawlerStatus([crawl(opts)]);
+
+  const unreachable = statusOf({ page: {}, loadOk: false, loadStatus: 'failed', loadError: 'page.goto: Timeout 8000ms exceeded' });
+  assert.equal(unreachable.code, 'unreachable');
+  assert.equal(unreachable.emoji, '📵');
+  assert.equal(unreachable.word, 'Could not load');
+  assert.equal(unreachable.label, '📵 Could not load');
+  assert.match(unreachable.reason, /Timeout/);
+  assert.equal(nsiteCore.isCrawlerProblem(unreachable.code), true);
+
+  const tooBig = statusOf({ page: {}, loadOk: false, loadStatus: 'failed', loadError: 'file is 26.1 KB, over the remaining 3.7 KB cap' });
+  assert.equal(tooBig.code, 'too_big');
+  assert.equal(tooBig.label, '⛔ Too big');
+  assert.match(tooBig.reason, /26\.1 KB/);
+
+  const empty = statusOf({ page: {}, loadOk: true, loadStatus: 'loaded', filesRead: ['/index.html'] });
+  assert.equal(empty.code, 'empty');
+  assert.equal(empty.label, '📄 No usable text');
+  assert.equal(nsiteCore.isCrawlerProblem(empty.code), true);
+
+  const removed = statusOf({
+    page: { title: 'Preview removed', description: 'This preview was removed when the pull request was closed.', descriptionSource: 'page-text' },
+    loadOk: true, loadStatus: 'loaded', filesRead: ['/404.html', '/index.html'],
+  });
+  assert.equal(removed.code, 'removed');
+  assert.equal(removed.label, '🚫 Removed');
+  assert.equal(nsiteCore.isCrawlerProblem(removed.code), true);
+
+  const gone = statusOf({ page: {}, loadOk: false, loadStatus: 'failed', loadError: 'HTTP 404 from blossom.ditto.pub for /index.html' });
+  assert.equal(gone.code, 'removed');
+
+  const ok = statusOf({ page: { title: 'Demo', description: 'A normal loaded page.', descriptionSource: 'page-text' }, loadOk: true, loadStatus: 'loaded', filesRead: ['/index.html'] });
+  assert.equal(ok.code, 'ok');
+  assert.equal(ok.label, '');
+  assert.equal(nsiteCore.isCrawlerProblem(ok.code), false);
+  assert.equal(nsiteCore.crawlerStatus([]).code, 'none', 'no crawler note gives no tag');
+
+  // Export carries the status for records and families, in JSON and CSV.
+  const lookup = (k) => (k === site.key ? [crawl({ eid: '6'.repeat(64), page: { title: 'Preview removed', description: 'This preview was removed when the pull request was closed.' }, loadOk: true, loadStatus: 'loaded', filesRead: ['/404.html', '/index.html'] })] : []);
+  const out = nsiteCore.buildExport([site], lookup, { exportedAt: '2026-12-26T00:00:00.000Z' });
+  assert.equal(out.records[0].crawlerStatus, 'removed');
+  assert.equal(out.records[0].crawlerStatusLabel, '🚫 Removed');
+  assert.match(out.records[0].crawlerReason, /Preview removed/);
+  assert.equal(out.families[0].crawlerStatus, 'removed');
+  assert.equal(out.families[0].crawlerStatusLabel, '🚫 Removed');
+  const csv = nsiteCore.exportToCsv(out);
+  assert.ok(csv.split('\r\n')[0].includes('crawlerStatus,crawlerStatusLabel,crawlerReason'));
+  assert.ok(csv.split('\r\n')[1].includes('removed,🚫 Removed,Preview removed'));
 });
 
 test('Nsite Index upload authorization template is a kind 24242 upload tag', () => {

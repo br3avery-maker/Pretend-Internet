@@ -661,6 +661,63 @@
     };
   }
 
+  // Crawler record values the index reads: load.ok (true/false), load.status
+  // ('loaded' or 'failed'), load.filesRead and load.error (a free-text reason,
+  // for example "file is 26.1 KB, over the remaining 3.7 KB cap" or
+  // "HTTP 404 from host for /index.html"). Queue entries use status
+  // 'reached', 'failed' or 'published'. A removed preview loads fine but its
+  // page says "Preview removed"; a page with no description has no usable text.
+  var CRAWLER_STATUS = {
+    none: { code: 'none', emoji: '', word: '' },
+    ok: { code: 'ok', emoji: '', word: '' },
+    unreachable: { code: 'unreachable', emoji: '📵', word: 'Could not load' },
+    too_big: { code: 'too_big', emoji: '⛔', word: 'Too big' },
+    empty: { code: 'empty', emoji: '📄', word: 'No usable text' },
+    removed: { code: 'removed', emoji: '🚫', word: 'Removed' }
+  };
+
+  function statusInfo(code, reason) {
+    var base = CRAWLER_STATUS[code] || CRAWLER_STATUS.none;
+    return {
+      code: base.code,
+      emoji: base.emoji,
+      word: base.word,
+      label: base.emoji ? base.emoji + ' ' + base.word : '',
+      reason: reason || ''
+    };
+  }
+
+  function describeCrawlerLoad(load, note) {
+    if (!load || typeof load !== 'object') return statusInfo('none', '');
+    var err = tidy(load.error || '');
+    var title = tidy(note && note.title);
+    var desc = tidy(note && note.description);
+    var files = Array.isArray(load.filesRead) ? load.filesRead.map(String) : [];
+    if (load.ok !== true) {
+      if (/cap|too big|too large|over the .*(kb|mb|bytes)/i.test(err)) return statusInfo('too_big', err);
+      if (/HTTP\s+(404|410)\b|not found|removed|no longer/i.test(err)) return statusInfo('removed', err);
+      return statusInfo('unreachable', err);
+    }
+    if (/preview (was |has been )?removed|page (was )?removed|this preview was removed/i.test(title + ' ' + desc) || files.indexOf('/404.html') >= 0) {
+      return statusInfo('removed', title || err || 'Page not found');
+    }
+    if (!desc) return statusInfo('empty', 'No usable text found');
+    return statusInfo('ok', '');
+  }
+
+  function crawlerStatusOf(craw) {
+    if (!craw || typeof craw !== 'object' || !craw.load) return statusInfo('none', '');
+    return describeCrawlerLoad(craw.load, craw);
+  }
+
+  function crawlerStatus(notes) {
+    return crawlerStatusOf(summarizeCrawler(notes));
+  }
+
+  function isCrawlerProblem(code) {
+    return code === 'unreachable' || code === 'too_big' || code === 'empty' || code === 'removed';
+  }
+
   function isoDate(seconds) {
     var n = Number(seconds);
     return new Date((Number.isFinite(n) ? n : 0) * 1000).toISOString();
@@ -686,6 +743,7 @@
       var ns = notesOf(v.key);
       var rd = pickRowDescription(v, ns);
       var st = crawlerState(ns);
+      var cs = crawlerStatus(ns);
       return {
         id: String(v.id || ''),
         key: String(v.key || ''),
@@ -701,6 +759,9 @@
         rowDescription: rd.text || '',
         rowDescriptionSource: descriptionSource(rd),
         loadState: st.loadState,
+        crawlerStatus: cs.code,
+        crawlerStatusLabel: cs.label,
+        crawlerReason: cs.reason,
         screenshotSha256: st.screenshotSha256,
         downloaded: Boolean(isDownloaded(v))
       };
@@ -719,6 +780,7 @@
       var all = [];
       f.versions.forEach(function (v) { all = all.concat(notesOf(v.key)); });
       var st = crawlerState(all);
+      var cs = crawlerStatus(all);
       var declared = '';
       for (var i = 0; i < f.versions.length && !declared; i++) declared = tidy(f.versions[i].description);
       var out = {
@@ -732,6 +794,9 @@
         rowDescription: rd.text || '',
         rowDescriptionSource: descriptionSource(rd),
         loadState: st.loadState,
+        crawlerStatus: cs.code,
+        crawlerStatusLabel: cs.label,
+        crawlerReason: cs.reason,
         screenshotSha256: st.screenshotSha256,
         downloaded: false,
         versions: f.versions.map(function (v) { return byKey[v.key] || recordOut(v); })
@@ -757,7 +822,7 @@
     };
   }
 
-  var CSV_COLUMNS = ['familyId', 'familyName', 'familyVersionCount', 'recordId', 'name', 'd', 'authorNpub', 'date', 'declaredDescription', 'rowDescription', 'rowDescriptionSource', 'loadState', 'screenshotSha256', 'downloaded'];
+  var CSV_COLUMNS = ['familyId', 'familyName', 'familyVersionCount', 'recordId', 'name', 'd', 'authorNpub', 'date', 'declaredDescription', 'rowDescription', 'rowDescriptionSource', 'loadState', 'crawlerStatus', 'crawlerStatusLabel', 'crawlerReason', 'screenshotSha256', 'downloaded'];
 
   function csvCell(value) {
     var s = value == null ? '' : String(value);
@@ -775,7 +840,8 @@
       lines.push([
         r.familyId, f.name || '', f.versionCount == null ? '' : f.versionCount,
         r.id, r.name, r.d, r.authorNpub, r.date, r.declaredDescription,
-        r.rowDescription, r.rowDescriptionSource, r.loadState, r.screenshotSha256,
+        r.rowDescription, r.rowDescriptionSource, r.loadState,
+        r.crawlerStatus, r.crawlerStatusLabel, r.crawlerReason, r.screenshotSha256,
         r.downloaded ? 'true' : 'false'
       ].map(csvCell).join(','));
     });
@@ -813,6 +879,11 @@
     siteNeedsDescription: siteNeedsDescription,
     familyNeedsDescription: familyNeedsDescription,
     descriptionSource: descriptionSource,
+    CRAWLER_STATUS: CRAWLER_STATUS,
+    describeCrawlerLoad: describeCrawlerLoad,
+    crawlerStatusOf: crawlerStatusOf,
+    crawlerStatus: crawlerStatus,
+    isCrawlerProblem: isCrawlerProblem,
     EXPORT_SCHEMA: EXPORT_SCHEMA,
     buildExport: buildExport,
     exportToCsv: exportToCsv
