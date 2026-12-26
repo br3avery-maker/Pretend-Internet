@@ -138,10 +138,10 @@ jobs:
             echo "sha: ${GITHUB_SHA}"
             echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "dry_run: ${CRAWL_DRY_RUN:-unknown} max_sites: ${CRAWL_MAX_SITES:-?} time_cap_minutes: ${CRAWL_TIME_CAP_MINUTES:-?} byte_cap_kb: ${CRAWL_BYTE_CAP_KB:-?}"
-            if [ -f tools/nsite-crawler/crawl-report.txt ]; then grep -E '^(REACHED|FAILED|SUMMARY)' tools/nsite-crawler/crawl-report.txt || true; fi
-            if [ -f tools/nsite-crawler/sign-report.txt ]; then grep -E '^(PUBLISHED|FAILED|SUMMARY)' tools/nsite-crawler/sign-report.txt || true; fi
-          } > tools/nsite-crawler/last-report.txt
-          cat tools/nsite-crawler/last-report.txt
+            if [ -f crawl-report.txt ]; then grep -E '^(REACHED|FAILED|SUMMARY)' crawl-report.txt || true; fi
+            if [ -f sign-report.txt ]; then grep -E '^(PUBLISHED|FAILED|SUMMARY)' sign-report.txt || true; fi
+          } > last-report.txt
+          cat last-report.txt
         working-directory: tools/nsite-crawler
 
       - name: Commit crawler report and queue state to the working branch (never main)
