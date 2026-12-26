@@ -182,6 +182,12 @@ Site ID: `3d7a6a52-6f2f-4c1e-9f47-0b8f3f7c9a21` (also in `SITE-ID.txt`).
 - Every volunteer record is marked “written by a volunteer”, and every crawler record is marked “observation by the index crawler”; both are shown next to the site's own metadata, never in place of it.
 - Visiting the page does not crawl anything. Indexing starts only after the visitor turns on the Volunteer switch or presses a scan button.
 
+### Sort, family hide and index export (26 December 2026)
+
+- **Needs a description first** is the fourth option in the Sort menu. A family or site counts as missing a description when it shows no site-declared description and no volunteer or crawler row description. Within that order the list stays newest first. It works for grouped family rows and for single-site rows. The helper functions live in `apps/nsite-index/nsite-core.js` (`siteNeedsDescription`, `familyNeedsDescription`).
+- **Hide a whole family.** The family version view and every details dialog have a “Hide family” button; a hidden family disappears from Browse and appears under Show → Hidden by me with a “Show again” button on the row and a “Show family again (unhide)” button in the family view and details. It works for family rows with versions and for single-site rows. The hidden family ids are stored only in this browser, as the third slot of `localStorage.bittyFilters`, next to the existing per-site hides. Nothing is hidden on a relay or on a server.
+- **Export the whole index.** One “Export” button sits in the Directory filters dialog (open Filters from Browse). It downloads what the page already holds as JSON or CSV, shows the file name before download, and ignores the search and all filters. Each record and family carries name, d-tag, author npub, date, versions, declared description, row description and its source (`site`, `volunteer`, `crawler` or `none`), load state, screenshot SHA-256 and a `downloaded` flag. The schema is `pretend-internet.nsite-index-export.v1`; `buildExport` and `exportToCsv` live in `nsite-core.js`. The Downloaded filter still works and is not changed by an export.
+
 ### Relay list for volunteer notes (25 December 2026)
 
 The relay addresses live in one place: `RELAYS` in `apps/nsite-index/nsite-core.js`.

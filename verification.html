@@ -78,7 +78,7 @@
   </header>
   <main class="wrap">
     <h1>How we checked this site</h1>
-    <p class="meta">Checked in a Chromium browser at two phone sizes (390 and 320 pixels wide). The site rows were checked on 22 December 2026. The new Nsite Index rows were checked on 25 December 2026, in a local run and then on the preview and production sites after launch. This page says in plain words what we tried, what works, and what we have not tried yet.</p>
+    <p class="meta">Checked in a Chromium browser at two phone sizes (390 and 320 pixels wide). The site rows were checked on 22 December 2026. The new Nsite Index rows were checked on 25 and 26 December 2026, in a local run and then on the preview and production sites. This page says in plain words what we tried, what works, and what we have not tried yet.</p>
     <p>Every line below comes from something we actually did. Building the site and looking at a live page are different things, and we only count the live page.</p>
 
     <h2>What works</h2>
@@ -141,6 +141,11 @@
           <td>Nsite Index index crawler (GitHub Actions dry run and first real batch)</td>
           <td><span class="pill pass">WORKS</span></td>
           <td>The workflow ran on GitHub Actions on branch <code>freebuff/nsite-crawler</code> and committed its report and queue there; <code>main</code> was not touched. A dry run picked 2 sites and reached both (loaded, 390 by 844 screenshots); nothing was signed, uploaded or published. The first real batch picked 4 sites: 3 were reached and 1 was refused because its declared files passed the 256 KB cap for one site. The separate sign step uploaded the 3 screenshots to <code>blossom.ditto.pub</code> and published the 3 records to both note relays with the project key. On the live page at 390 and 320 pixels wide, the crawled row showed “by the index crawler · loaded” with its 390 by 844 thumbnail loaded, the version timeline showed the picture, the index's description and “Load: loaded”, and the details dialog showed the index's own observation block with the index crawler's public identity <code>npub1mlq2p22gphrz32krkhh8905ezf0ngqashpul85a0dzwsh3mxvq8qg8f2rt</code>. No sideways scrolling and no page errors. The schedule only starts after the branch is merged to <code>main</code>.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index sort, family hide and index export</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>On the preview site at 390 and 320 pixels wide, a new Sort choice, “Needs a description first”, put the 354 families without any description ahead of the other 363, newest first within each part. A family could be hidden from its version view: it left Browse and, after a page reload, still showed under Show → Hidden by me with a “Show again” button. The same worked for a single-site row from its details. The hide is kept only in that browser and nothing is hidden on the relay. One “Export” button in the Directory filters dialog downloaded the whole index as JSON or CSV and showed the file name first. With the list filtered by one search or set to Downloaded (0 rows), the export still held all 5,000 records in 3,897 families; the JSON parsed and the CSV had 5,001 lines. No sideways scrolling and no page errors.</td>
         </tr>
         <tr>
           <td>The About page</td>
