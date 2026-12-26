@@ -188,6 +188,11 @@
           <td>The directory, menu, About page and this page use only black, pink, white and greys. No purple. We checked their source files for colours and found none outside the allowed set. Imported places and tools, including Nsite Index, keep the colours their authors gave them, because we do not recolour other people's work.</td>
         </tr>
         <tr>
+          <td>Nsite Index crawler status and screenshots</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>In Nsite Index, a row whose newest index crawler record is not a normal good read shows a small tag with an emoji and a plain word (📵 Could not load, ⛔ Too big, 📄 No usable text, 🚫 Removed), and the same tag is in the version view and the details dialog. Crawler screenshots now show as row thumbnails and in the version view and details dialog, including for a site whose manifest changed after the crawl. The export carries the status and reason. A filter can show only failed crawler reads; it is off by default. Checked in Chromium at 390 and 320 pixels wide on the preview; the too-big and empty tags were checked with built test records only.</td>
+        </tr>
+        <tr>
           <td>Nsite Index hidden sites</td>
           <td><span class="pill pass">WORKS</span></td>
           <td>In Nsite Index, a site you hide or a family you hide is skipped by the Volunteer tab queue. Quick Scan and Site Scan do not index it. The queue count drops while it is hidden and comes back after “Show again”. This works in your browser only; the scheduled crawler on GitHub does not see your hidden list.</td>

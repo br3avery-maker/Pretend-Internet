@@ -562,3 +562,31 @@ Final production URL `https://pretend-internet-s3lnuy.freebuff.site`; preview `h
 
 - Work is on branch `freebuff/nsite-crawler`; `main` stays at `91ba026`. No push to `main`, no pull request, no merge, no tag, no release. Production was not deployed.
 - Preview deploy: `nsite-index-skip-hidden-indexing-preview-20261226a` (deploy id `53b7c35e-1532-4d4f-a662-7fea076ef368`).
+
+## 17. Nsite Index crawler status tags and screenshots (26 December 2026)
+
+### What changed
+
+- `apps/nsite-index/nsite-core.js`: new `describeCrawlerLoad`, `crawlerStatusOf`, `crawlerStatus` and `isCrawlerProblem` map the newest crawler record to one status: `ok`, `unreachable` (📵 Could not load), `too_big` (⛔ Too big), `empty` (📄 No usable text), `removed` (🚫 Removed) or `none`. The crawler record emits `load.ok` (true/false), `load.status` (`loaded` or `failed`), `load.filesRead` and `load.error` (free text, for example “file is 26.1 KB, over the remaining 3.7 KB cap”); its queue file uses `reached`, `failed` or `published`. A removed preview loads fine and is recognised from its “Preview removed” title or `/404.html`; a 404 or 410 error is also `removed`; an over-cap error is `too_big`; any other failed load is `unreachable`; a loaded page with no description is `empty`. `buildExport` adds `crawlerStatus`, `crawlerStatusLabel` and `crawlerReason` to every record and family, and `exportToCsv` adds those three columns after `loadState`.
+- `apps/nsite-index/index.html`: a small `.statustag` tag on the row (emoji plus word, pink on the app's dark field, `aria-label` “Crawler status: …”) whenever the newest crawler record for that row or family is a problem; the same tag in the family version view and the details dialog inside the crawler observation block. New checkbox in Directory filters: “Show only failed crawler reads”. It is off by default, filters both family rows and single-site rows, and is saved with the other filter values (last slot, so older saved arrays stay valid).
+- `apps/nsite-index/index.html` note matching: volunteer notes still require the exact manifest event id and fingerprint; crawler records now attach to the newest manifest of the same site key even when that manifest changed after the crawl. Before this, the live crawler record for `12eb1a16…:jk` (manifest re-published at 08:29, crawl at 03:31) was dropped, and the `pr-###` row had no thumbnail while the site stream was still loading the `pr-897`/`pr-898` manifests. Row thumbnails, details dialog and version view all use this note list, so all three now show the screenshot.
+- `sw.js` cache bumped to `pretend-internet-v16`. `scripts/check-frontend.sh` now also greps the dist for `id=failed`, `statustag`, `crawlerStatus` and `isCrawlerProblem`. No relay, crawler, workflow or server change.
+
+### Checks
+
+- `npm run build`, `npm run check`, `npm run palette` (0 violations, 93 files), `npm run lint`, `npm test` (15 pass, including a new test for all four status tags, the reason text, the export fields and the CSV columns), `sh scripts/test_frontend_build.sh` pass.
+
+### Live preview checks (Chromium, 390 × 844 and 320 × 720)
+
+- Preview deploy `nsite-index-crawler-status-preview-20261226a` at https://pretend-internet-s3lnuy-preview.freebuff.site/apps/nsite-index/. Service worker and caches cleared; ↻ Live pressed and the list waited until the connection read “Live · 5000” (801 families · 1,273 versions). No page errors, no console errors, page overflow 0 at 390 and 320, list overflow 0.
+- **Screenshots:** the `pr-###` row and the `jk` row each had an `<img class="thumb">` with `naturalWidth` 390 (the `pr-###` one is the `pr-897` screenshot `e522b527…jpg`; `jk` is `f2734ff5…jpg`, which was the record dropped before the matching fix). In the family version view the `pr-898` article showed its screenshot (`naturalWidth` 390) and its tag after scrolling it into view; the details dialog for `pr-898` showed the screenshot (`naturalWidth` 390) and the tag.
+- **Tags:** the `pr-###` row showed “🚫 Removed” (from the `pr-898`/`pr-897` “Preview removed” records); `jk` (a normal loaded page with a description) showed no tag. The row tag fits inside 320 px; its colour is the existing pink `#FF1493` on `#1A1A1A` with the `#5E5E5E` border; the star button is 48 px wide.
+- **Filter:** “Show only failed crawler reads” with grouping on showed 1 family (`pr-###`, 205 versions); with grouping off it showed 2 sites (`pr-898`, `pr-897`). Reset restored 801 families and the saved array ended `[0,0,true,true,true,true,false,false]` (failed off).
+- **Export:** `window.NsiteApp.exportData('all')` returned 5,542 records and 4,317 families; the three records with a crawler observation carried `jk → ok`, `pr-898 → removed “🚫 Removed” “Preview removed”`, `pr-897 → removed`; the `pr-###` family carried `crawlerStatus: removed`. The CSV header contained `crawlerStatus,crawlerStatusLabel,crawlerReason`.
+- Screenshot `docs/screenshots/nsite-index-crawler-status-preview-320.png` shows the list at 320 with the `pr-###` row tag and thumbnail.
+- Could not check: the failed/too-big/empty tags only exist in the unit tests with built crawler records, because the live relays hold only three crawler records today (two `removed`, one `ok`) and the crawler does not publish a record for a site that fails before its screenshot (the `5cb8926e…:gigs` over-cap failure is in `tools/nsite-crawler/queue.json` only). Not tried on a real phone or screen reader.
+
+### Branch and deploy
+
+- Work is on branch `freebuff/nsite-crawler`; `main` stays at `91ba026`. No push to `main`, no pull request, no merge, no tag, no release. Production was not deployed; the crawler, relays and workflow were not changed.
+- Preview deploy: `nsite-index-crawler-status-preview-20261226a` (deploy id `e83efd06-7806-4a20-b7c8-d309671ff015`).
