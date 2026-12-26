@@ -42,6 +42,11 @@ branch.
 - Scheduled run: up to 20 sites, 10 minute crawl cap, 256 KB per site, one screenshot each.
   The job timeout is 20 minutes.
 - Manual run (`workflow_dispatch`): defaults are 2 sites, 8 minute cap, 256 KB, `dry_run: true`.
+- Pre-merge trigger on branch `freebuff/nsite-crawler`: GitHub only accepts `workflow_dispatch`
+  once the workflow file is on the default branch. While the branch is not merged, pushing a
+  change to `tools/nsite-crawler/run-request.json` on that branch runs the job once with those
+  settings (bounded: at most 10 sites, 15 minutes, 1024 KB; dry run unless `dry_run` is false).
+  The job's own queue commit does not re-trigger the workflow.
 
 ## Setup in GitHub
 

@@ -1,0 +1,7 @@
+{
+  "note": "Pre-merge manual trigger for branch freebuff/nsite-crawler only. Pushing a change to this file to that branch runs the crawler job once with these settings. Dry run by default; caps are bounded in the workflow. After merge to main, use Run workflow (workflow_dispatch) or the schedule instead.",
+  "dry_run": true,
+  "max_sites": 2,
+  "time_cap_minutes": 8,
+  "byte_cap_kb": 256
+}

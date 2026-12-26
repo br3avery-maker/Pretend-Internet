@@ -11,6 +11,15 @@ name: Nsite index crawler
 on:
   schedule:
     - cron: '23 5 * * *'
+  # Pre-merge manual trigger while the workflow is not on the default branch yet:
+  # GitHub only accepts workflow_dispatch once the file is on main. Pushing a change
+  # to run-request.json on the working branch runs the job once with those settings.
+  push:
+    branches:
+      - freebuff/nsite-crawler
+    paths:
+      - tools/nsite-crawler/run-request.json
+      - .github/workflows/nsite-crawler.yml
   workflow_dispatch:
     inputs:
       max_sites:
@@ -44,10 +53,6 @@ jobs:
     env:
       # The queue commit goes to the working branch, never main.
       CRAWLER_BRANCH: ${{ vars.NSITE_CRAWLER_BRANCH || github.ref_name }}
-      CRAWL_MAX_SITES: ${{ github.event_name == 'workflow_dispatch' && inputs.max_sites || '20' }}
-      CRAWL_TIME_CAP_MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.time_cap_minutes || '10' }}
-      CRAWL_BYTE_CAP_KB: ${{ github.event_name == 'workflow_dispatch' && inputs.byte_cap_kb || '256' }}
-      CRAWL_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
     steps:
       - name: Check out the branch that holds the queue state
         uses: actions/checkout@v4
@@ -61,6 +66,39 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tools/nsite-crawler/package-lock.json
+
+      - name: Resolve run settings (bounded)
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const event = process.env.GITHUB_EVENT_NAME;
+          const clamp = (n, lo, hi, d) => Math.max(lo, Math.min(hi, Number.isFinite(Number(n)) ? Math.round(Number(n)) : d));
+          let maxSites = 20, timeCap = 10, byteCap = 256, dryRun = false;
+          if (event === 'workflow_dispatch') {
+            maxSites = clamp(process.env.INPUT_MAX_SITES, 1, 100, 2);
+            timeCap = clamp(process.env.INPUT_TIME_CAP_MINUTES, 1, 15, 8);
+            byteCap = clamp(process.env.INPUT_BYTE_CAP_KB, 1, 1024, 256);
+            dryRun = process.env.INPUT_DRY_RUN !== 'false';
+          } else {
+            maxSites = 10; timeCap = 10; byteCap = 256; dryRun = true;
+            if (event === 'push') {
+              let req = {};
+              try { req = JSON.parse(fs.readFileSync('tools/nsite-crawler/run-request.json', 'utf8')); } catch (e) { console.log('run-request.json unreadable: ' + e.message); }
+              maxSites = clamp(req.max_sites, 1, 10, 2);
+              timeCap = clamp(req.time_cap_minutes, 1, 15, 8);
+              byteCap = clamp(req.byte_cap_kb, 1, 1024, 256);
+              dryRun = req.dry_run !== false;
+            }
+          }
+          const out = { CRAWL_MAX_SITES: String(maxSites), CRAWL_TIME_CAP_MINUTES: String(timeCap), CRAWL_BYTE_CAP_KB: String(byteCap), CRAWL_DRY_RUN: dryRun ? 'true' : 'false' };
+          for (const [k, v] of Object.entries(out)) fs.appendFileSync(process.env.GITHUB_ENV, k + '=' + v + '\n');
+          console.log('Run settings: event=' + event + ' max_sites=' + maxSites + ' time_cap_minutes=' + timeCap + ' byte_cap_kb=' + byteCap + ' dry_run=' + out.CRAWL_DRY_RUN);
+          NODE
+        env:
+          INPUT_MAX_SITES: ${{ inputs.max_sites }}
+          INPUT_TIME_CAP_MINUTES: ${{ inputs.time_cap_minutes }}
+          INPUT_BYTE_CAP_KB: ${{ inputs.byte_cap_kb }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
 
       - name: Install pinned fixture and crawler packages
         run: |
