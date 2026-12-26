@@ -148,6 +148,11 @@
           <td>On the preview site at 390 and 320 pixels wide, a new Sort choice, “Needs a description first”, put the 354 families without any description ahead of the other 363, newest first within each part. A family could be hidden from its version view: it left Browse and, after a page reload, still showed under Show → Hidden by me with a “Show again” button. The same worked for a single-site row from its details. The hide is kept only in that browser and nothing is hidden on the relay. One “Export” button in the Directory filters dialog downloaded the whole index as JSON or CSV and showed the file name first. With the list filtered by one search or set to Downloaded (0 rows), the export still held all 5,000 records in 3,897 families; the JSON parsed and the CSV had 5,001 lines. No sideways scrolling and no page errors.</td>
         </tr>
         <tr>
+          <td>Nsite Index favorites and favorites export</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>On the preview site at 390 and 320 pixels wide, every row had a star button (☆ off, ★ on) with the label “Add to favorites” or “Remove from favorites”. The same button was in the family version view and in the details dialog. “Favorites” in the Show menu listed only the starred rows: a family with two versions and a single site survived a page reload, and removing the star on one row took it out of Favorites. Starring was kept only in that browser. “Export favorites” downloaded only the starred family (2 records in 1 family, as JSON and as CSV), and “Export everything” still gave all 5,000 records in 3,897 families. With no favorites the button read “No favorites yet” and did not download. No sideways scrolling and no page errors.</td>
+        </tr>
+        <tr>
           <td>The About page</td>
           <td><span class="pill pass">WORKS</span></td>
           <td>About says what this is, who made it (Chaoticka, with Buffy doing the building), and what it is not. It ends with one line and one link, and it says plainly that the link leaves the site.</td>
