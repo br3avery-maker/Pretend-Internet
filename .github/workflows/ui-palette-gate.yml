@@ -1,0 +1,119 @@
+name: BreBre UI Palette Gate
+
+# Enforces BreBre Colors v0 and zero-purple rules on personal UI chrome
+# (see policies/interface-quality.md and policies/brebre-colors.json).
+# Read-only source gate; rendered device/browser inspection remains separate.
+# Adapted to the Pretend Internet UI paths. No cron, no write permissions.
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'about.html'
+      - 'verification.html'
+      - 'apps/**'
+      - 'templates/**'
+      - 'site/**'
+      - 'sw.js'
+      - 'site.webmanifest'
+      - 'scripts/make-icons.mjs'
+      - 'policies/brebre-colors.json'
+      - 'scripts/check_ui_palette.py'
+      - '.github/workflows/ui-palette-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'about.html'
+      - 'verification.html'
+      - 'apps/**'
+      - 'templates/**'
+      - 'site/**'
+      - 'sw.js'
+      - 'site.webmanifest'
+      - 'scripts/make-icons.mjs'
+      - 'policies/brebre-colors.json'
+      - 'scripts/check_ui_palette.py'
+      - '.github/workflows/ui-palette-gate.yml'
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'Space-separated UI paths to scan (default: repo UI paths)'
+        required: false
+        default: 'index.html about.html verification.html apps templates sw.js site site.webmanifest scripts/make-icons.mjs'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pretend-internet-ui-palette-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  palette-gate:
+    name: BreBre Colors v0 source gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Run BreBre Colors v0 palette checker
+        env:
+          SCAN_PATHS: ${{ inputs.paths || 'index.html about.html verification.html apps templates sw.js site site.webmanifest scripts/make-icons.mjs' }}
+        run: |
+          set +e
+          read -r -a target_paths <<< "$SCAN_PATHS"
+          python -B scripts/check_ui_palette.py --json "${target_paths[@]}" \
+            --exclude 'apps/silent-dollz/*' \
+            --exclude 'apps/lost-dollz-lab/*' \
+            --exclude 'apps/pixel-sticker-maker/*' \
+            --exclude 'apps/button-garden/*' \
+            --exclude 'apps/impossible-radio/*' \
+            --exclude 'apps/word-tide/*' \
+            --exclude 'apps/pretend-pennies-arcade/*' \
+            --exclude 'apps/nsite-index/*' > palette-report.json
+          status=$?
+          set -e
+
+          python -B - "$status" <<'PY'
+          import json
+          import os
+          import sys
+
+          status = int(sys.argv[1])
+          with open("palette-report.json", "r", encoding="utf-8") as fh:
+              report = json.load(fh)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = [
+              "## BreBre Colors v0 — Source Palette Gate",
+              "",
+              f"- **Status:** `{'PASS' if status == 0 else 'FAIL'}` (exit code `{status}`)",
+              f"- **Scanned files:** `{report.get('files_scanned', 0)}`",
+              f"- **Violations:** `{len(report.get('violations', []))}`",
+              "- **Note:** Source literal gate only; rendered zero-purple verification remains separate.",
+              "",
+          ]
+          violations = report.get("violations", [])
+          if violations:
+              lines.append("| File | Line | Token | Reason |")
+              lines.append("|---|---:|---|---|")
+              for item in violations[:50]:
+                  lines.append(
+                      f"| `{item.get('file', '')}` | {item.get('line', '')} | "
+                      f"`{item.get('token', '')}` | {item.get('reason', '')} |"
+                  )
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as out:
+                  out.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          sys.exit(status)
+          PY

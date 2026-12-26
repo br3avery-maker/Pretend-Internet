@@ -100,7 +100,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: none;
   border: 0;
   padding: 8px 2px;
-  min-height: 44px;
+  min-height: 48px;
   color: var(--muted);
   font-weight: 600;
   border-radius: 0;
@@ -288,7 +288,7 @@ main {
   .topbar { padding: 6px 12px; gap: 6px 10px; flex-wrap: wrap; }
   .brand { font-size: 0.98rem; }
   .topnav { order: 3; width: 100%; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding-top: 2px; }
-  .topnav a, .topnav button.nav-link { min-height: 40px; padding: 4px 2px; font-size: 0.88rem; }
+  .topnav a, .topnav button.nav-link { min-height: 48px; padding: 4px 2px; font-size: 0.88rem; }
   button { padding: 8px 12px; font-size: 0.9rem; }
   main { padding: 18px 14px 56px; }
 }

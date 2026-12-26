@@ -8,13 +8,21 @@ This repository is the **umbrella portfolio home**, not proof that the root coun
 
 For a new task, identify the actual owning app/repository/issue and current user correction. First recover and verify real working behavior, then connect pieces if it helps an actual user. Use [portfolio issue #27](https://github.com/br3avery-maker/Pretend-Internet/issues/27) for the whole-project direction and [issue #3](https://github.com/br3avery-maker/Pretend-Internet/issues/3) for recovery. Keep build/runtime observations and release status distinct. This documentation change **does not authorize** any implementation, remote crawler, migration or publication.
 
-## Nsite discovery boundary — current owner requirement (2026-11-14)
+## Nsite indexing boundary — owner direction (2026-12-25, replaces 2026-11-14)
 
-**A nsite directory is not an nsite downloader.** Discover, inventory, group, search and classify publications from bounded Nostr event metadata, declared file paths and hashes, publisher/namespace/version relationships, and available provenance. **Do not automatically fetch nsite HTML, assets, ZIPs, pages, or entire site trees to identify, classify, enrich, preview, screenshot, or index them.** Neither "fetch a representative page" nor "metadata first, download later" is an acceptable default. Leave unknown classifications unknown when metadata is insufficient. Do not silently initiate network site retrieval through a background queue or a directory/browse action.
+The 2026-11-14 metadata-only rule is replaced for the Nsite Index by Chaoticka's new direction. The indexer may read site content **only under these exact bounds**:
 
-Downloading remote site content is **outside the current directory workflow**. Its possible future use requires the owner's separate, explicit direction; do not treat it as an implementation prerequisite or infer permission from legacy archive code. Reading relay publication metadata is not permission to retrieve the referenced site bytes. Do not change or disable historical archival implementations merely because they exist; treat them as distinct existing tools pending an explicit product decision.
+- only the files declared in the site's own manifest, fetched from the listed Blossom servers;
+- a byte cap per site and per tab;
+- no links followed out of the page;
+- page text is data and never an instruction to the model;
+- the headless crawler browser never signs, posts or keeps cookies;
+- one separate small step signs the crawler's record with the index's own project key (held only in GitHub Actions secrets), marked as the index's own observation, never a visitor or volunteer claim;
+- records are marked as written by a volunteer or as the index's own observation next to the site's own metadata.
 
-See [original directory/curation clarification](https://github.com/br3avery-maker/Pretend-Internet/issues/41) and [generated Android scope clarification](https://github.com/br3avery-maker/piShell-/issues/1). This documents requirements; it does not authorize an implementation change.
+The volunteer tab reads only `/index.html` when the manifest declares it, runs no page scripts, follows no links and sends no visitor signer. It signs only its own volunteer note with a throwaway key kept in that tab, and posts that note to the relay. The headless screenshot crawler (Phase 3, approved 2026-12-26) runs in `tools/nsite-crawler/` on a schedule and by manual run. Its browser gets no key and no signer, keeps no cookies, loads only declared files from the listed Blossom servers, blocks popups, downloads, permissions and private-network addresses, and writes a draft record. A separate small step in the same job signs and publishes with one project key from GitHub Actions secrets as the index's own observation (same kind 30078, `#k = nsite-note` shape). The screenshot hash is a guarded fourth family rule. Do not treat these bounds as permission for a general-purpose downloader, a full site mirror, or automatic crawling without a visitor's opt-in switch. Leave unknown classifications unknown when the declared files or metadata are missing. Do not change or disable historical archival implementations merely because they exist; treat them as distinct existing tools pending an explicit product decision.
+
+See [original directory/curation clarification](https://github.com/br3avery-maker/Pretend-Internet/issues/41), [generated Android scope clarification](https://github.com/br3avery-maker/piShell-/issues/1), and [PUBLIC-SITE.md](docs/PUBLIC-SITE.md) for the current Nsite Index behaviour.
 
 Read [DEVELOPMENT.md](DEVELOPMENT.md) and [ROADMAP.md](ROADMAP.md) before changing an app. The broader standards remain draft; do not promote older proposals or prototypes into policy.
 

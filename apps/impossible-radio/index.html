@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Impossible Radio · Puter's Playtime</title>
+  <style>
+:root{--black:#000000;--pink:#FF1493;--pale:#FFB6D9;--white:#FFFFFF;--silver:#C0C0C0;--dim:#B8B8B8;--dark:#111111;--mid:#1A1A1A;--edge:#5E5E5E;--deep:#9A0957}
+*{box-sizing:border-box}html{background:var(--black);color:var(--white)}body{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.5}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--pale);outline-offset:4px}button:disabled{opacity:.45;cursor:wait}
+.app{max-width:890px;margin:auto;padding:clamp(18px,4vw,40px) 18px 34px}.masthead{margin:0 0 26px}.eyebrow{color:var(--pale);font-size:11px;letter-spacing:.17em;text-transform:uppercase}.masthead h1{font-size:clamp(30px,6vw,62px);line-height:1.04;letter-spacing:-.055em;margin:10px 0 6px}.masthead h1 span{color:var(--pink)}.masthead p{font-size:13px;color:var(--dim);margin:0}
+.receiver{border:2px solid var(--pink);background:var(--dark);border-radius:20px;padding:clamp(14px,3vw,25px);box-shadow:0 0 0 5px var(--black),0 0 0 6px var(--deep)}.receiver-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:16px}.receiver-brand{color:var(--silver);font-weight:700;font-size:12px;letter-spacing:.12em}.status{font-size:11px;color:var(--silver);white-space:nowrap}.status.active{color:var(--pink)}.radio-face{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,28%);gap:18px;min-height:220px}.screen{border:1px solid var(--edge);border-radius:12px;background:var(--black);position:relative;overflow:hidden;min-width:0;min-height:220px}.frequency{position:absolute;z-index:1;top:11px;left:16px;color:var(--pink);font-weight:900;font-size:clamp(30px,5.5vw,55px);letter-spacing:-.07em;font-variant-numeric:tabular-nums}.frequency small{font-size:12px;letter-spacing:0;margin-left:7px;color:var(--pale)}#scope{width:100%;height:100%;display:block}.scope-footer{position:absolute;bottom:10px;left:15px;right:15px;display:flex;justify-content:space-between;color:var(--silver);font-size:9px;letter-spacing:.07em}.speaker{position:relative;display:grid;place-items:center;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--mid) 0,var(--mid) 4px,var(--dark) 4px,var(--dark) 9px)}.speaker-rings{width:80%;aspect-ratio:1;border:3px solid var(--edge);border-radius:50%;box-shadow:0 0 0 8px var(--dark),0 0 0 10px var(--edge),inset 0 0 0 9px var(--dark),inset 0 0 0 11px var(--edge)}.speaker-core{position:absolute;color:var(--pink);font-size:52px;text-shadow:0 0 20px var(--deep)}
+.dial{display:flex;align-items:center;gap:15px;margin-top:20px}.dial-middle{flex:1;min-width:0}.dial-label{font-size:10px;color:var(--silver);letter-spacing:.16em}.dial input{width:100%;display:block;margin:9px 0;accent-color:var(--pink);cursor:pointer}.tickmarks{display:flex;justify-content:space-between;color:var(--silver);font-size:10px}.arrow{width:48px;height:48px;border:1px solid var(--edge);border-radius:12px;background:var(--mid);color:var(--white);font-size:35px;line-height:1}.arrow:hover,.quiet:hover{border-color:var(--pink);color:var(--pale)}.bottom-controls{display:flex;align-items:center;gap:20px;justify-content:space-between;margin-top:20px}.primary{border:0;border-radius:10px;background:var(--pink);color:var(--black);font-weight:900;padding:13px 20px;min-height:48px;white-space:nowrap}.primary:hover{background:var(--pale)}.volume{display:flex;align-items:center;gap:8px;color:var(--silver);font-size:12px}.volume input{width:clamp(75px,16vw,140px);accent-color:var(--pink)}.volume output{min-width:38px;text-align:right}
+.broadcast{padding:30px 2px 14px}.broadcast h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.025em;margin:6px 0 5px}.broadcast>p{color:var(--silver);font-size:14px;margin:0}.transmission{border-left:3px solid var(--pink);padding:7px 0 7px 17px;margin:24px 0;display:flex;gap:7px}.transmission p{margin:0;color:var(--white);font-size:clamp(14px,2.4vw,17px)}.quote-mark{font-size:30px;line-height:1;color:var(--pink)}.export-line{display:flex;flex-wrap:wrap;gap:10px}.quiet{border:1px solid var(--edge);border-radius:8px;background:var(--dark);color:var(--white);padding:11px 12px;font-size:11px;letter-spacing:.04em;min-height:44px}.feedback{min-height:24px;font-size:12px!important;color:var(--pale)!important;margin-top:12px!important}footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--dim);font-size:11px;line-height:1.7}
+@media(max-width:540px){.radio-face{grid-template-columns:minmax(0,1fr) 85px;gap:9px;min-height:190px}.screen{min-height:190px}.speaker-core{font-size:31px}.speaker-rings{width:75%;border-width:2px}.bottom-controls{gap:9px}.primary{padding:12px 13px;font-size:12px}.volume{font-size:10px;gap:5px}.volume input{width:70px}.volume output{min-width:30px}.frequency{font-size:33px}.frequency small{font-size:10px}.scope-footer{font-size:7px}.receiver{border-radius:14px}.export-line{display:grid;grid-template-columns:1fr}.quiet{text-align:left}}
+@media(max-width:370px){.radio-face{grid-template-columns:1fr}.speaker{display:none}.volume output{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+  <main class="app">
+    <a href="../../index.html" aria-label="Back to the Pretend Internet directory" style="display:inline-flex;align-items:center;min-height:48px;padding:0 4px;margin:0 0 4px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← Directory</a>
+    <header class="masthead">
+      <div class="eyebrow">Puter's tiny experimental broadcast service · No. 001</div>
+      <h1>IMPOSSIBLE <span>RADIO</span></h1>
+      <p>Five frequencies. No towers. All transmissions imaginary.</p>
+    </header>
+    <section class="receiver" aria-label="Radio receiver">
+      <div class="receiver-top">
+        <span class="receiver-brand">P♡CKET RECEIVER</span>
+        <span id="on-air" class="status" aria-live="polite">● STANDBY</span>
+      </div>
+      <div class="radio-face">
+        <div class="screen" aria-label="Animated radio signal visualization">
+          <div class="frequency"><span id="frequency">88.3</span><small>MHz*</small></div>
+          <canvas id="scope" width="640" height="290" aria-hidden="true"></canvas>
+          <div class="scope-footer"><span>NOT AN ACTUAL BROADCAST</span><span id="station-code">PX-01</span></div>
+        </div>
+        <div class="speaker" aria-hidden="true"><div class="speaker-rings"></div><div class="speaker-core">✳</div></div>
+      </div>
+      <div class="dial">
+        <button id="previous" class="arrow" aria-label="Previous frequency">‹</button>
+        <div class="dial-middle"><span class="dial-label">FREQUENCY</span><input id="tuner" aria-label="Tune frequency" type="range" min="0" max="4" step="1" value="0"><div class="tickmarks"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span></div></div>
+        <button id="next" class="arrow" aria-label="Next frequency">›</button>
+      </div>
+      <div class="bottom-controls">
+        <button id="power" class="primary" aria-pressed="false">▶ TURN ON</button>
+        <label class="volume">VOL <input id="volume" type="range" min="0" max="100" value="50" aria-label="Volume"><output id="volume-value">50%</output></label>
+      </div>
+    </section>
+    <section class="broadcast" aria-live="polite">
+      <div class="eyebrow">NOW RECEIVING / <span id="station-number">01 OF 05</span></div>
+      <h2 id="station-title">THE PUDDLE PARADE</h2>
+      <p id="station-description">A marching band for raindrops too small to join the weather.</p>
+      <div class="transmission"><span class="quote-mark">“</span><p id="transcript">The puddles have elected a conductor. Nobody knows where the baton came from.</p></div>
+      <div class="export-line"><button id="save-wav" class="quiet">↓ SAVE 8-SECOND SIGNAL · WAV</button><button id="save-card" class="quiet">↓ SAVE FREQUENCY CARD · PNG</button></div>
+      <p id="feedback" role="status" class="feedback"></p>
+    </section>
+    <footer>*The frequencies are fictional. All sounds are generated locally by your browser. No samples, tracking, network, or microphones. Headphones optional; start at low volume.</footer>
+  </main>
+  <script>
+'use strict';
+const STATIONS = Object.freeze([
+  {frequency:'88.3',code:'PX-01',name:'THE PUDDLE PARADE',description:'A marching band for raindrops too small to join the weather.',line:'The puddles have elected a conductor. Nobody knows where the baton came from.',tempo:118,root:60,wave:'triangle',pattern:[0,4,7,12,7,4,2,7,0,4,9,7,5,4,2,null],bass:[0,null,0,null,5,null,7,null,0,null,0,null,5,null,7,null],drums:'march',seed:11},
+  {frequency:'91.7',code:'PX-02',name:'THE CLOCKWORK MOTHS',description:'Small brass wings orbit a clock that has forgotten the hour.',line:'Every moth is carrying one second. The clock is still seven minutes behind.',tempo:84,root:65,wave:'sine',pattern:[0,null,7,null,12,null,9,null,5,null,12,null,7,null,4,null],bass:[0,null,null,null,5,null,null,null,9,null,null,null,7,null,null,null],drums:'soft',seed:29},
+  {frequency:'96.1',code:'PX-03',name:'STATIC ORCHARD',description:'A grove of antennae grows fruit made of quiet electrical weather.',line:'Please do not pick the signals. They are not ripe until somebody remembers them.',tempo:76,root:57,wave:'sine',pattern:[0,null,null,7,null,12,null,null,5,null,9,null,7,null,null,2],bass:[0,null,null,null,5,null,null,null,7,null,null,null,2,null,null,null],drums:'air',seed:43},
+  {frequency:'100.9',code:'PX-04',name:'TIN-CAN TANGO',description:'An abandoned kitchen has started dancing without its occupants.',line:'The spoons have rehearsed for weeks. The forks are improvising badly.',tempo:132,root:62,wave:'square',pattern:[0,3,7,null,10,7,3,null,5,8,12,8,7,5,3,null],bass:[0,null,7,null,5,null,7,null,0,null,7,null,5,null,7,null],drums:'tango',seed:71},
+  {frequency:'104.5',code:'PX-05',name:'SATELLITE TEA',description:'A lonely orbital teapot broadcasts its steeping instructions to the stars.',line:'At this altitude, the water never boils. The tea has learned patience.',tempo:68,root:53,wave:'triangle',pattern:[0,null,null,null,7,null,12,null,9,null,null,7,5,null,4,null],bass:[0,null,null,null,9,null,null,null,5,null,null,null,7,null,null,null],drums:'space',seed:97}
+]);
+
+</script>
+  <script>
+'use strict';
+const RadioAudio = (()=>{
+  const noiseCache = new WeakMap();
+  const noteHz = midi => 440 * Math.pow(2,(midi-69)/12);
+  function noiseBuffer(ctx){
+    if(noiseCache.has(ctx)) return noiseCache.get(ctx);
+    const len=Math.round(ctx.sampleRate*.3), b=ctx.createBuffer(1,len,ctx.sampleRate), data=b.getChannelData(0);
+    let x=91823; for(let i=0;i<len;i++){x=(Math.imul(x,1664525)+1013904223)>>>0;data[i]=(x/2147483648-1)*.75;}
+    noiseCache.set(ctx,b);return b;
+  }
+  function tone(ctx,output,midi,t,dur,wave='sine',gain=.15){
+    const osc=ctx.createOscillator(),env=ctx.createGain(),filter=ctx.createBiquadFilter();
+    osc.type=wave;osc.frequency.setValueAtTime(noteHz(midi),t);
+    filter.type='lowpass';filter.frequency.setValueAtTime(wave==='square'?1150:2600,t);
+    env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(Math.max(.001,gain),t+.012);
+    env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    osc.connect(filter).connect(env).connect(output);osc.start(t);osc.stop(t+dur+.02);
+  }
+  function hiss(ctx,output,t,dur,volume=.035,filterHz=4000){
+    const source=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    source.buffer=noiseBuffer(ctx);f.type='highpass';f.frequency.setValueAtTime(filterHz,t);
+    g.gain.setValueAtTime(Math.max(.0001,volume),t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    source.connect(f).connect(g).connect(output);source.start(t);source.stop(t+Math.min(.29,dur+.01));
+  }
+  function scheduleStep(ctx,output,station,index,t){
+    const step=index%16,beat=60/station.tempo/2;
+    const m=station.pattern[step];
+    if(m!==null){tone(ctx,output,station.root+m,t,Math.min(beat*.94,.55),station.wave,station.drums==='air'?.075:.13);}
+    const bass=station.bass[step];
+    if(bass!==null)tone(ctx,output,station.root+bass-24,t,Math.min(beat*1.8,.65),'sine',.16);
+    if(station.drums==='march'||station.drums==='tango'){
+      if(step%4===0)tone(ctx,output,36,t,.12,'sine',.22);
+      if(step%4===2)hiss(ctx,output,t,.12,.08,1000);
+      if(step%2===1)hiss(ctx,output,t,.055,.023,4500);
+    }else if(station.drums==='soft'&&step%4===0)hiss(ctx,output,t,.08,.025,3200);
+    else if(station.drums==='air'&&step%8===0)hiss(ctx,output,t,.27,.022,1100);
+    else if(station.drums==='space'&&step%8===0)tone(ctx,output,station.root+19,t,Math.min(beat*5,1.9),'sine',.037);
+  }
+  let ctx=null,master=null,timer=null,station=0,step=0,nextTime=0,volume=.5,playing=false;
+  function tick(){if(!ctx||!playing)return;const st=STATIONS[station];let guard=0;while(nextTime<ctx.currentTime+.14&&guard++<12){scheduleStep(ctx,master,st,step,nextTime);step++;nextTime+=60/st.tempo/2;}}
+  async function start(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error('This browser does not support Web Audio.');
+    if(!ctx){ctx=new AC();master=ctx.createGain();master.connect(ctx.destination);master.gain.value=volume*.68;}
+    await ctx.resume();playing=true;step=0;nextTime=ctx.currentTime+.05;
+    if(timer)clearInterval(timer);timer=setInterval(tick,25);tick();
+  }
+  async function stop(){playing=false;if(timer)clearInterval(timer);timer=null;if(ctx){await ctx.suspend();}}
+  function tune(i){station=i;step=0;if(ctx&&playing)nextTime=ctx.currentTime+.16;}
+  function setVolume(v){volume=v;if(master&&ctx)master.gain.setTargetAtTime(volume*.68,ctx.currentTime,.025);}
+  function encodeWav(buffer){
+    const channels=buffer.numberOfChannels,len=buffer.length,ab=new ArrayBuffer(44+len*channels*2),view=new DataView(ab);
+    const str=(offset,s)=>{for(let i=0;i<s.length;i++)view.setUint8(offset+i,s.charCodeAt(i));};
+    str(0,'RIFF');view.setUint32(4,36+len*channels*2,true);str(8,'WAVE');str(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);str(36,'data');view.setUint32(40,len*channels*2,true);
+    let offset=44;const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));
+    for(let i=0;i<len;i++)for(let c=0;c<channels;c++){const v=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(offset,v<0?v*32768:v*32767,true);offset+=2;}
+    return new Blob([ab],{type:'audio/wav'});
+  }
+  async function renderEightSeconds(i){
+    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!Offline)throw new Error('Offline audio rendering is not supported here.');
+    const seconds=8,rate=22050,offline=new Offline(2,seconds*rate,rate),out=offline.createGain();out.gain.value=.45;out.connect(offline.destination);
+    const st=STATIONS[i],dt=60/st.tempo/2;let t=.05,step=0;
+    while(t<seconds-.05){scheduleStep(offline,out,st,step,t);step++;t+=dt;}
+    const audio=await offline.startRendering();return encodeWav(audio);
+  }
+  return {start,stop,tune,setVolume,renderEightSeconds,get playing(){return playing}};
+})();
+
+</script>
+  <script>
+'use strict';
+(()=>{
+  const $=id=>document.getElementById(id);
+  const ui={frequency:$('frequency'),code:$('station-code'),number:$('station-number'),title:$('station-title'),description:$('station-description'),transcript:$('transcript'),status:$('on-air'),power:$('power'),tuner:$('tuner'),previous:$('previous'),next:$('next'),volume:$('volume'),volumeValue:$('volume-value'),wav:$('save-wav'),card:$('save-card'),feedback:$('feedback'),scope:$('scope')};
+  let selected=0,vol=50,phase=0;
+  try{const saved=JSON.parse(localStorage.getItem('impossible-radio-settings')||'{}');if(Number.isInteger(saved.station)&&saved.station>=0&&saved.station<STATIONS.length)selected=saved.station;if(Number.isFinite(saved.volume))vol=Math.max(0,Math.min(100,saved.volume));}catch{}
+  const save=()=>{try{localStorage.setItem('impossible-radio-settings',JSON.stringify({station:selected,volume:vol}));}catch{}};
+  function setStation(i){selected=(i+STATIONS.length)%STATIONS.length;const st=STATIONS[selected];ui.frequency.textContent=st.frequency;ui.code.textContent=st.code;ui.number.textContent=String(selected+1).padStart(2,'0')+' OF 05';ui.title.textContent=st.name;ui.description.textContent=st.description;ui.transcript.textContent=st.line;ui.tuner.value=String(selected);ui.feedback.textContent='';RadioAudio.tune(selected);save();}
+  function setVolume(v){vol=Math.max(0,Math.min(100,Number(v)||0));ui.volume.value=String(vol);ui.volumeValue.textContent=vol+'%';RadioAudio.setVolume(vol/100);save();}
+  function powerUI(){const on=RadioAudio.playing;ui.power.textContent=on?'■ TURN OFF':'▶ TURN ON';ui.power.setAttribute('aria-pressed',String(on));ui.status.textContent=on?'● ON AIR':'● STANDBY';ui.status.classList.toggle('active',on);}
+  ui.power.addEventListener('click',async()=>{ui.power.disabled=true;try{if(RadioAudio.playing)await RadioAudio.stop();else await RadioAudio.start();ui.feedback.textContent='';}catch(err){ui.feedback.textContent=err.message||'Audio could not start.';}finally{ui.power.disabled=false;powerUI();}});
+  ui.previous.addEventListener('click',()=>setStation(selected-1));ui.next.addEventListener('click',()=>setStation(selected+1));ui.tuner.addEventListener('input',()=>setStation(Number(ui.tuner.value)));ui.volume.addEventListener('input',()=>setVolume(ui.volume.value));
+  function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
+  ui.wav.addEventListener('click',async()=>{ui.wav.disabled=true;ui.feedback.textContent='Rendering eight seconds of original signal…';try{const index=selected;const blob=await RadioAudio.renderEightSeconds(index);download(blob,'impossible-radio-'+STATIONS[index].code.toLowerCase()+'.wav');ui.feedback.textContent='Signal exported as a WAV file.';}catch(err){ui.feedback.textContent=err.message||'Audio export failed.';}finally{ui.wav.disabled=false;}});
+  ui.card.addEventListener('click',()=>{const c=document.createElement('canvas');c.width=1200;c.height=750;const g=c.getContext('2d');const st=STATIONS[selected];g.fillStyle='#000000';g.fillRect(0,0,1200,750);g.strokeStyle='#FF1493';g.lineWidth=7;g.strokeRect(40,40,1120,670);g.fillStyle='#FFB6D9';g.font='22px monospace';g.fillText('IMPOSSIBLE RADIO / ORIGINAL TRANSMISSION',83,104);g.fillStyle='#FF1493';g.font='bold 140px monospace';g.fillText(st.frequency,80,275);g.font='27px monospace';g.fillText('MHz*',680,273);g.fillStyle='#FFFFFF';g.font='bold 44px monospace';g.fillText(st.name,83,375);g.fillStyle='#C0C0C0';g.font='25px monospace';wrapText(g,st.description,83,430,1030,35);g.strokeStyle='#9A0957';g.lineWidth=3;g.beginPath();for(let x=0;x<=1020;x+=3){const y=590+Math.sin(x*.034+st.seed)*23+Math.sin(x*.011+st.seed)*38; x===0?g.moveTo(83+x,y):g.lineTo(83+x,y);}g.stroke();g.fillStyle='#B8B8B8';g.font='19px monospace';g.fillText('NO TOWERS · NO NETWORK · JUST AN IMAGINARY FREQUENCY',83,677);c.toBlob(blob=>{if(blob){download(blob,'impossible-radio-'+st.code.toLowerCase()+'.png');ui.feedback.textContent='Frequency card exported as a PNG.';}else ui.feedback.textContent='PNG export unavailable.';},'image/png');});
+  function wrapText(ctx,text,x,y,maxWidth,lineHeight){let line='';for(const word of text.split(' ')){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word;}else line=candidate;}if(line)ctx.fillText(line,x,y);}
+  const canvas=ui.scope,ctx=canvas.getContext('2d'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(){const w=canvas.width,h=canvas.height,st=STATIONS[selected],live=RadioAudio.playing;ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#1A1A1A';ctx.lineWidth=1;for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    const y0=h*.67;ctx.strokeStyle='#5B0633';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(w,y0);ctx.stroke();
+    ctx.strokeStyle='#FF1493';ctx.lineWidth=3;ctx.beginPath();for(let x=0;x<w;x+=2){const env=Math.sin(Math.PI*x/w)**2;const wave=(Math.sin(x*.057+phase*(st.seed%5+2))+Math.sin(x*.018-phase*.7))*.5;const amp=live?42:14;const y=y0+wave*amp*env; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    for(let i=0;i<21;i++){const x=20+i*30,v=Math.abs(Math.sin(i*.93+st.seed+phase*.65)*Math.cos(i*.29+phase));const bar=live?12+v*48:5+v*9;ctx.fillStyle=i%4===0?'#FFB6D9':'#9A0957';ctx.fillRect(x,h-28-bar,8,bar);}
+    if(!reduced)phase+=live?.032:.007;requestAnimationFrame(draw);
+  }
+  setStation(selected);setVolume(vol);powerUI();draw();
+  window.addEventListener('pagehide',()=>{if(RadioAudio.playing)RadioAudio.stop();});
+  window.ImpossibleRadioDebug={stations:STATIONS.length,selected:()=>selected,playing:()=>RadioAudio.playing};
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+name: Nsite index crawler
+
+# Scheduled headless screenshot crawler for the Nsite Index.
+# The browser step has no key and no signer: it reads only the manifest's declared
+# files from its listed Blossom servers, renders them in a keyless browser with no
+# network, takes one fixed-size screenshot and writes a draft record.
+# A separate step in the same job signs and publishes with the project key from
+# the NSITE_CRAWLER_KEY secret (kind 30078, #k = nsite-note, marked as the index's
+# own observation). Queue state is committed to the working branch, never main.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      max_sites:
+        description: 'Most sites this run (cap)'
+        default: '2'
+      time_cap_minutes:
+        description: 'Time cap in minutes (keep under the job limit)'
+        default: '8'
+      byte_cap_kb:
+        description: 'Byte cap per site in KB'
+        default: '256'
+      dry_run:
+        description: 'Dry run: crawl and report only. No key, no upload, no publish, no queue commit.'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+        default: 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nsite-crawler
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The queue commit goes to the working branch, never main.
+      CRAWLER_BRANCH: ${{ vars.NSITE_CRAWLER_BRANCH || github.ref_name }}
+      CRAWL_MAX_SITES: ${{ github.event_name == 'workflow_dispatch' && inputs.max_sites || '20' }}
+      CRAWL_TIME_CAP_MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.time_cap_minutes || '10' }}
+      CRAWL_BYTE_CAP_KB: ${{ github.event_name == 'workflow_dispatch' && inputs.byte_cap_kb || '256' }}
+      CRAWL_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - name: Check out the branch that holds the queue state
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ vars.NSITE_CRAWLER_BRANCH || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/nsite-crawler/package-lock.json
+
+      - name: Install pinned fixture and crawler packages
+        run: |
+          npm ci --prefix tools/test-support --ignore-scripts --no-audit --no-fund
+          npm ci --prefix tools/nsite-crawler --ignore-scripts --no-audit --no-fund
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: tools/nsite-crawler
+
+      - name: Crawler unit and local fixture tests
+        run: node --test test/crawler.test.mjs
+        working-directory: tools/nsite-crawler
+
+      - name: Crawl sites in a keyless browser
+        # No secret is available to this step. It only reads, screenshots and writes drafts.
+        run: |
+          args="--max-sites ${CRAWL_MAX_SITES} --time-cap-seconds $((CRAWL_TIME_CAP_MINUTES * 60)) --byte-cap $((CRAWL_BYTE_CAP_KB * 1024))"
+          if [ "${CRAWL_DRY_RUN}" = "true" ]; then args="$args --dry-run"; fi
+          node crawl.mjs $args | tee crawl-report.txt
+        working-directory: tools/nsite-crawler
+
+      - name: Sign, upload screenshot and publish crawler records (project key only)
+        if: env.CRAWL_DRY_RUN != 'true'
+        env:
+          NSITE_CRAWLER_KEY: ${{ secrets.NSITE_CRAWLER_KEY }}
+        run: node sign.mjs --drafts out --queue queue.json | tee sign-report.txt
+        working-directory: tools/nsite-crawler
+
+      - name: Commit queue state to the working branch (never main)
+        if: env.CRAWL_DRY_RUN != 'true'
+        run: |
+          if [ "$CRAWLER_BRANCH" = "main" ]; then
+            echo "Queue state is not committed on main. Set the repository variable NSITE_CRAWLER_BRANCH to the working branch." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/nsite-crawler/queue.json
+          if git diff --cached --quiet; then echo "Queue state unchanged."; exit 0; fi
+          git commit -m "Update Nsite crawler queue state"
+          git push origin "HEAD:$CRAWLER_BRANCH"
+
+      - name: Run report
+        if: always()
+        run: |
+          {
+            echo "### Nsite crawler run"
+            echo '```'
+            if [ -f tools/nsite-crawler/crawl-report.txt ]; then grep -E '^(REACHED|FAILED|SUMMARY)' tools/nsite-crawler/crawl-report.txt || true; fi
+            if [ -f tools/nsite-crawler/sign-report.txt ]; then grep -E '^(PUBLISHED|FAILED|SUMMARY)' tools/nsite-crawler/sign-report.txt || true; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -22,7 +22,7 @@ function safeZipPath(path){return path&&!path.startsWith('/')&&!path.includes('\
 async function zipIndex(file){
  const data=await file.arrayBuffer(),view=new DataView(data),entries=new Map();
  let eocd=-1;for(let i=data.byteLength-22;i>=Math.max(0,data.byteLength-65557);i--){
-  if(view.getUint32(i,true)!==0x06054b50)continue;
+  if(view.getUint32(i,true)!==101010256)continue;
   const commentLength=view.getUint16(i+20,true);
   const disk=view.getUint16(i+4,true),centralDisk=view.getUint16(i+6,true);
   const onDisk=view.getUint16(i+8,true),total=view.getUint16(i+10,true);
@@ -35,7 +35,7 @@ async function zipIndex(file){
  if(count>4000||pos>=data.byteLength)throw Error('ZIP has too many entries or unsupported ZIP64 structure');
  const decoder=new TextDecoder('utf-8');
  for(let i=0;i<count;i++){
-  if(pos+46>data.byteLength||view.getUint32(pos,true)!==0x02014b50)throw Error('Invalid ZIP directory');
+  if(pos+46>data.byteLength||view.getUint32(pos,true)!==33639248)throw Error('Invalid ZIP directory');
   const method=view.getUint16(pos+10,true),size=view.getUint32(pos+20,true),expanded=view.getUint32(pos+24,true),length=view.getUint16(pos+28,true),extra=view.getUint16(pos+30,true),comment=view.getUint16(pos+32,true),offset=view.getUint32(pos+42,true);
   if(pos+46+length+extra+comment>data.byteLength)throw Error('Truncated ZIP directory');
   const name=decoder.decode(new Uint8Array(data,pos+46,length));
@@ -51,7 +51,7 @@ function zipMime(name){switch(ext(name)){
 async function zipRead(index,entry){
  const info=typeof entry==='string'?index.entries.get(entry):entry;if(!info)throw Error('ZIP entry not found');
  const {buffer,view}=index,pos=info.offset;
- if(pos+30>buffer.byteLength||view.getUint32(pos,true)!==0x04034b50)throw Error('Invalid ZIP file entry');
+ if(pos+30>buffer.byteLength||view.getUint32(pos,true)!==67324752)throw Error('Invalid ZIP file entry');
  const nameLength=view.getUint16(pos+26,true),extraLength=view.getUint16(pos+28,true);
  const start=pos+30+nameLength+extraLength,end=start+info.size;
  if(end>buffer.byteLength)throw Error('Truncated ZIP data');
@@ -209,7 +209,7 @@ try{const v=await makeHTML(app);if(token!==openToken){v.urls.forEach(u=>URL.revo
 function returnHome(goBack=true){++openToken;releaseActiveUrls();active='';$('player').classList.remove('active');$('appframe').removeAttribute('srcdoc');$('appframe').src='about:blank';$('gear').style.display='grid';if(goBack&&location.hash.startsWith('#/app/'))history.back()}
 window.addEventListener('popstate',()=>{if(active)returnHome(false)});
 window.addEventListener('focus',()=>{if(!active)refresh()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!active)refresh()});
-window.onNativeCatalogChanged=()=>refresh();window.onNativeAppReturned=()=>{returnHome(true);refresh()};$('gear').onclick=openSettings;$('dismiss').onclick=closeSettings;$('shade').onclick=e=>{if(e.target===$('shade'))closeSettings()};$('scan').onclick=refresh;$('choose').onclick=chooseFolder;$('emptyChoose').onclick=chooseFolder;$('back').onclick=()=>returnHome();$('help').onclick=openHelp;$('helpClose').onclick=closeHelp;$('helpShade').onclick=e=>{if(e.target===$('helpShade'))closeHelp()};document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('helpShade').classList.contains('show'))closeHelp();else if($('shade').classList.contains('show'))closeSettings()});if(NATIVE){document.querySelectorAll('[data-fallback]').forEach(el=>{el.hidden=true});$('intro').textContent='Drop game.html (optionally game.png) or game.zip containing a website into the folder you chose. The launcher reads it directly; nothing is copied or unpacked.';}
+window.onNativeCatalogChanged=()=>refresh();window.onNativeAppReturned=()=>{returnHome(true);refresh()};$('gear').onclick=openSettings;$('dismiss').onclick=closeSettings;$('shade').onclick=e=>{if(e.target===$('shade'))closeSettings()};$('scan').onclick=refresh;$('choose').onclick=chooseFolder;$('emptyChoose').onclick=chooseFolder;$('backButton').onclick=()=>returnHome();$('help').onclick=openHelp;$('helpClose').onclick=closeHelp;$('helpShade').onclick=e=>{if(e.target===$('helpShade'))closeHelp()};document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('helpShade').classList.contains('show'))closeHelp();else if($('shade').classList.contains('show'))closeSettings()});if(NATIVE){document.querySelectorAll('[data-fallback]').forEach(el=>{el.hidden=true});$('intro').textContent='Drop game.html (optionally game.png) or game.zip containing a website into the folder you chose. The launcher reads it directly; nothing is copied or unpacked.';}
 $('import').onclick=()=>{status('Select HTML, optional matching images, or ZIP apps.');$('filesInput').click()};$('clear').onclick=async()=>{await dbClear('files');await refresh();status('Imported copies cleared')};
 function importSelection(event){
  const input=event.target;

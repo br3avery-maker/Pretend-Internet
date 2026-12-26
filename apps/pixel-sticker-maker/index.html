@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MELODY // PIXEL STICKER MAKER (11.24)</title>
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-surface: #0d0d10;
+      --bg-card: #16161c;
+      --pink-neon: #ff1493;
+      --pink-rose: #b65483;
+      --pink-pastel: #e69cc6;
+      --white: #ffffff;
+      --grey-muted: #b8b8c2;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-void);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .shell {
+      max-width: 560px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-void);
+      border-left: 1px solid var(--bg-card);
+      border-right: 1px solid var(--bg-card);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--pink-rose);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink-neon);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--pink-pastel);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--pink-rose);
+      background: var(--bg-card);
+      color: var(--pink-pastel);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      border-color: var(--pink-neon);
+      color: var(--pink-neon);
+    }
+
+    .stage {
+      flex: 1;
+      padding: 10px 10px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--pink-rose);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .canvas-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--pink-neon);
+      border-radius: 10px;
+      background: var(--bg-void);
+      touch-action: none;
+      image-rendering: pixelated;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .swatch {
+      aspect-ratio: 1 / 1;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 2px solid var(--pink-rose);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.active {
+      border: 3px solid var(--white);
+      outline: 2px solid var(--pink-neon);
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--pink-rose);
+      background: var(--bg-card);
+      color: var(--grey-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1 1 auto;
+    }
+
+    .chip.active {
+      border-color: var(--pink-neon);
+      color: var(--pink-neon);
+    }
+
+    .text-in {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--white);
+      border: 1px solid var(--pink-rose);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .btn-hot {
+      background: var(--pink-neon);
+      color: var(--bg-void);
+      border: 1px solid var(--pink-neon);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--white);
+      border: 1px solid var(--pink-rose);
+    }
+
+    .group-title {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--pink-pastel);
+      text-transform: uppercase;
+    }
+
+    .saved-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      background: var(--bg-card);
+      border: 1px solid var(--pink-rose);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .saved-name {
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--white);
+    }
+
+    .saved-meta {
+      font-size: 0.74rem;
+      color: var(--pink-pastel);
+    }
+
+    .status-line {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: var(--pink-pastel);
+      min-height: 1.2em;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    button:focus-visible, input:focus-visible, label:focus-within {
+      outline: 2px solid var(--white);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="brand-text">PIXEL STICKER MAKER // 11.24</span>
+      </div>
+      <button type="button" class="pill" id="mirrorBtn" aria-pressed="false">MIRROR: OFF</button>
+    </header>
+    <a href="../../index.html" aria-label="Back to the Pretend Internet directory" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:48px;padding:0 4px;margin:6px 12px 4px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← Directory</a>
+
+    <main class="stage">
+      <section class="panel canvas-box" aria-label="16 by 16 pixel editor">
+        <canvas id="pxCanvas" width="320" height="320" aria-label="16 by 16 pixel sticker canvas"></canvas>
+
+        <div class="palette-row" id="paletteRow" role="group" aria-label="Color palette"></div>
+
+        <div class="row-wrap">
+          <button type="button" class="chip" id="gridToggleBtn">GRID: ON</button>
+          <button type="button" class="chip" id="clearBtn">CLEAR</button>
+        </div>
+
+        <label class="sr-only" for="spriteNameInput">Sticker name</label>
+        <input type="text" id="spriteNameInput" class="text-in" maxlength="32" value="BunBun Sticker" style="margin-bottom:0;" />
+
+        <div class="row-wrap">
+          <button type="button" class="btn btn-hot" id="saveSpriteBtn">SAVE STICKER</button>
+          <button type="button" class="btn btn-ghost" id="downloadPngBtn">EXPORT PNG</button>
+        </div>
+        <p class="status-line" id="editorStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stampsHeading">
+        <h2 class="group-title" id="stampsHeading">Starter Stamps</h2>
+        <div class="row-wrap" id="presetRow"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="savedHeading">
+        <h2 class="group-title" id="savedHeading">Saved Pixel Stickers</h2>
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-ghost" id="exportJsonBtn">EXPORT JSON</button>
+          <label class="btn btn-ghost" for="importJsonInput">IMPORT JSON</label>
+          <input type="file" id="importJsonInput" accept=".json,application/json" class="sr-only" />
+        </div>
+        <ul class="saved-list" id="savedList"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "melody_pixel_stickers_v1";
+      const GRID_N = 16;
+      const PALETTE = [
+        { hex: "#ff1493", name: "Neon Pink" },
+        { hex: "#e69cc6", name: "Pastel Pink" },
+        { hex: "#b65483", name: "Rose" },
+        { hex: "#ffffff", name: "White" },
+        { hex: "#b8b8c2", name: "Silver" },
+        { hex: "#16161c", name: "Card Dark" },
+        { hex: "#0d0d10", name: "Surface Dark" },
+        { hex: "#000000", name: "Void / Erase" }
+      ];
+
+      function emptyPixels() {
+        const arr = [];
+        for (let i = 0; i < GRID_N * GRID_N; i++) arr.push(7);
+        return arr;
+      }
+
+      function makePreset(rows) {
+        const map = { ".": 7, "P": 0, "L": 1, "R": 2, "W": 3, "S": 4, "C": 5 };
+        const out = [];
+        for (let y = 0; y < GRID_N; y++) {
+          const row = rows[y] || "................";
+          for (let x = 0; x < GRID_N; x++) {
+            out.push(Object.prototype.hasOwnProperty.call(map, row[x]) ? map[row[x]] : 7);
+          }
+        }
+        return out;
+      }
+
+      const PRESETS = [
+        {
+          id: "bunbun",
+          label: "BunBun",
+          pixels: makePreset([
+            "................",
+            "....LL....LL....",
+            "....LP....PL....",
+            "....LP....PL....",
+            "....LL....LL....",
+            "....LLLLLLLL....",
+            "...LLLLLLLLLL...",
+            "...LLCCLLCCLL...",
+            "...LLLLPPLLLL...",
+            "....LLLLLLLL....",
+            "...PPLLLLLLPP...",
+            "...PPLLLLLLPP...",
+            "....LLLLLLLL....",
+            "....LL....LL....",
+            "................",
+            "................"
+          ])
+        },
+        {
+          id: "heart",
+          label: "Heart",
+          pixels: makePreset([
+            "................",
+            "................",
+            "...PPP....PPP...",
+            "..PWWPP..PPPPP..",
+            ".PWPPPPPPPPPPPP.",
+            ".PPPPPPPPPPPPPP.",
+            ".PPPPPPPPPPPPPP.",
+            "..PPPPPPPPPPPP..",
+            "...PPPPPPPPPP...",
+            "....PPPPPPPP....",
+            ".....PPPPPP.....",
+            "......PPPP......",
+            ".......PP.......",
+            "................",
+            "................",
+            "................"
+          ])
+        },
+        {
+          id: "star",
+          label: "Chaos Star",
+          pixels: makePreset([
+            ".......PP.......",
+            ".......PP.......",
+            "......PWWP......",
+            "......PWWP......",
+            "..PP..PWWP..PP..",
+            "...PP.PWWP.PP...",
+            "....PPPWWPPP....",
+            ".PPPPWWWWWWPPPP.",
+            ".PPPPWWWWWWPPPP.",
+            "....PPPWWPPP....",
+            "...PP.PWWP.PP...",
+            "..PP..PWWP..PP..",
+            "......PWWP......",
+            "......PWWP......",
+            ".......PP.......",
+            ".......PP......."
+          ])
+        },
+        {
+          id: "tiara",
+          label: "Tiara",
+          pixels: makePreset([
+            "................",
+            "................",
+            ".......WW.......",
+            "...SS..PP..SS...",
+            "...SS.SWWS.SS...",
+            "..SWWSSWWSSWWS..",
+            "..SSSSSSSSSSSS..",
+            ".SSPPSSPPSSPPSS.",
+            ".SSSSSSSSSSSSSS.",
+            ".SSSSSSSSSSSSSS.",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ])
+        }
+      ];
+
+      const memStore = {};
+      function readStore(key) {
+        try {
+          const v = window.localStorage.getItem(key);
+          if (v !== null) return v;
+        } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+      }
+
+      function writeStore(key, val) {
+        memStore[key] = val;
+        try { window.localStorage.setItem(key, val); } catch (_) {}
+      }
+
+      function sanitizePixels(arr) {
+        if (!Array.isArray(arr) || arr.length !== GRID_N * GRID_N) return PRESETS[0].pixels.slice();
+        return arr.map((v) => (typeof v === "number" && v >= 0 && v < PALETTE.length ? Math.floor(v) : 7));
+      }
+
+      function defaultState() {
+        return {
+          version: 1,
+          currentName: "BunBun Sticker",
+          pixels: PRESETS[0].pixels.slice(),
+          saved: [
+            {
+              id: "origin-bunbun",
+              name: "Origin BunBun",
+              pixels: PRESETS[0].pixels.slice(),
+              stamp: "2026-11-24"
+            }
+          ]
+        };
+      }
+
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== "object") return defaultState();
+        const saved = Array.isArray(raw.saved)
+          ? raw.saved.slice(0, 24).filter((s) => s && Array.isArray(s.pixels)).map((s, idx) => ({
+              id: String(s.id || "px-" + idx),
+              name: String(s.name || "Pixel Sticker").slice(0, 32),
+              pixels: sanitizePixels(s.pixels),
+              stamp: String(s.stamp || "SAVED")
+            }))
+          : defaultState().saved;
+        return {
+          version: 1,
+          currentName: typeof raw.currentName === "string" && raw.currentName.trim() ? raw.currentName.trim().slice(0, 32) : "BunBun Sticker",
+          pixels: sanitizePixels(raw.pixels),
+          saved: saved
+        };
+      }
+
+      function loadState() {
+        const raw = readStore(STORAGE_KEY);
+        if (!raw) return defaultState();
+        try { return normalizeState(JSON.parse(raw)); } catch (_) { return defaultState(); }
+      }
+
+      let state = loadState();
+      let activeColor = 0;
+      let mirrorX = false;
+      let showGrid = true;
+      let drawing = false;
+
+      function persist() {
+        writeStore(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      const canvas = document.getElementById("pxCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawCanvas() {
+        const cell = canvas.width / GRID_N;
+        for (let y = 0; y < GRID_N; y++) {
+          for (let x = 0; x < GRID_N; x++) {
+            const cIdx = state.pixels[y * GRID_N + x];
+            ctx.fillStyle = PALETTE[cIdx] ? PALETTE[cIdx].hex : "#000000";
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+
+        if (showGrid) {
+          ctx.strokeStyle = "#16161c";
+          ctx.lineWidth = 1;
+          for (let i = 1; i < GRID_N; i++) {
+            ctx.beginPath();
+            ctx.moveTo(i * cell, 0);
+            ctx.lineTo(i * cell, canvas.height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i * cell);
+            ctx.lineTo(canvas.width, i * cell);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function paintAt(ev) {
+        const rect = canvas.getBoundingClientRect();
+        const rx = Math.floor(((ev.clientX - rect.left) / rect.width) * GRID_N);
+        const ry = Math.floor(((ev.clientY - rect.top) / rect.height) * GRID_N);
+        if (rx < 0 || rx >= GRID_N || ry < 0 || ry >= GRID_N) return;
+        state.pixels[ry * GRID_N + rx] = activeColor;
+        if (mirrorX) {
+          const mx = GRID_N - 1 - rx;
+          state.pixels[ry * GRID_N + mx] = activeColor;
+        }
+        persist();
+        drawCanvas();
+      }
+
+      function renderPalette() {
+        const row = document.getElementById("paletteRow");
+        row.textContent = "";
+        PALETTE.forEach((col, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swatch" + (activeColor === idx ? " active" : "");
+          btn.style.background = col.hex;
+          btn.setAttribute("aria-label", col.name);
+          btn.setAttribute("aria-pressed", String(activeColor === idx));
+          btn.addEventListener("click", () => {
+            activeColor = idx;
+            renderPalette();
+          });
+          row.appendChild(btn);
+        });
+      }
+
+      function renderPresets() {
+        const row = document.getElementById("presetRow");
+        row.textContent = "";
+        PRESETS.forEach((pr) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = pr.label;
+          btn.addEventListener("click", () => {
+            state.pixels = pr.pixels.slice();
+            state.currentName = pr.label + " Sticker";
+            document.getElementById("spriteNameInput").value = state.currentName;
+            persist();
+            drawCanvas();
+            document.getElementById("editorStatus").textContent = "Loaded starter stamp: " + pr.label;
+          });
+          row.appendChild(btn);
+        });
+      }
+
+      function renderSaved() {
+        const list = document.getElementById("savedList");
+        list.textContent = "";
+        state.saved.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "saved-item";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "saved-name";
+          name.textContent = item.name;
+          const meta = document.createElement("div");
+          meta.className = "saved-meta";
+          meta.textContent = "16x16 // " + item.stamp;
+          left.appendChild(name);
+          left.appendChild(meta);
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "chip";
+          loadBtn.textContent = "LOAD";
+          loadBtn.style.flex = "0 0 auto";
+          loadBtn.addEventListener("click", () => {
+            state.pixels = item.pixels.slice();
+            state.currentName = item.name;
+            document.getElementById("spriteNameInput").value = item.name;
+            persist();
+            drawCanvas();
+            document.getElementById("editorStatus").textContent = "Loaded sticker: " + item.name;
+          });
+
+          li.appendChild(left);
+          li.appendChild(loadBtn);
+          list.appendChild(li);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("spriteNameInput").value = state.currentName;
+        renderPalette();
+        renderPresets();
+        renderSaved();
+        drawCanvas();
+
+        canvas.addEventListener("pointerdown", (ev) => {
+          drawing = true;
+          paintAt(ev);
+        });
+        canvas.addEventListener("pointermove", (ev) => {
+          if (drawing) paintAt(ev);
+        });
+        window.addEventListener("pointerup", () => { drawing = false; });
+        window.addEventListener("pointercancel", () => { drawing = false; });
+
+        document.getElementById("mirrorBtn").addEventListener("click", () => {
+          mirrorX = !mirrorX;
+          const btn = document.getElementById("mirrorBtn");
+          btn.textContent = mirrorX ? "MIRROR: ON" : "MIRROR: OFF";
+          btn.classList.toggle("active", mirrorX);
+          btn.setAttribute("aria-pressed", String(mirrorX));
+        });
+
+        document.getElementById("gridToggleBtn").addEventListener("click", () => {
+          showGrid = !showGrid;
+          document.getElementById("gridToggleBtn").textContent = showGrid ? "GRID: ON" : "GRID: OFF";
+          drawCanvas();
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+          state.pixels = emptyPixels();
+          persist();
+          drawCanvas();
+          document.getElementById("editorStatus").textContent = "Canvas cleared.";
+        });
+
+        document.getElementById("spriteNameInput").addEventListener("input", (ev) => {
+          state.currentName = String(ev.target.value || "").slice(0, 32);
+          persist();
+        });
+
+        document.getElementById("saveSpriteBtn").addEventListener("click", () => {
+          const name = String(document.getElementById("spriteNameInput").value || "").trim() || "Untitled Sticker";
+          state.saved.unshift({
+            id: "px-" + Date.now(),
+            name: name.slice(0, 32),
+            pixels: state.pixels.slice(),
+            stamp: new Date().toLocaleDateString()
+          });
+          state.saved = state.saved.slice(0, 24);
+          persist();
+          renderSaved();
+          document.getElementById("editorStatus").textContent = "Saved pixel sticker locally!";
+        });
+
+        document.getElementById("downloadPngBtn").addEventListener("click", () => {
+          try {
+            const wasGrid = showGrid;
+            showGrid = false;
+            drawCanvas();
+            const url = canvas.toDataURL("image/png");
+            showGrid = wasGrid;
+            drawCanvas();
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "melody-pixel-sticker.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            document.getElementById("editorStatus").textContent = "PNG sticker exported.";
+          } catch (_) {
+            document.getElementById("editorStatus").textContent = "PNG export unavailable in this viewer.";
+          }
+        });
+
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "melody-pixel-stickers-backup.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          document.getElementById("editorStatus").textContent = "Stickers exported to JSON.";
+        });
+
+        document.getElementById("importJsonInput").addEventListener("change", (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              state = normalizeState(JSON.parse(String(reader.result || "")));
+              document.getElementById("spriteNameInput").value = state.currentName;
+              persist();
+              drawCanvas();
+              renderSaved();
+              document.getElementById("editorStatus").textContent = "Stickers restored from JSON.";
+            } catch (_) {
+              document.getElementById("editorStatus").textContent = "Invalid JSON backup file.";
+            }
+          };
+          reader.readAsText(file);
+          ev.target.value = "";
+        });
+      });
+    })();
+  </script>
+<script>window.__MELODY_PLACE="pixels";window.__MELODY_HOME="index.html";</script>
+<script src="world.js"></script>
+</body>
+</html>

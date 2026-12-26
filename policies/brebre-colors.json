@@ -1,0 +1,18 @@
+{
+  "name": "BreBre Colors — UI Standards Palette v0",
+  "scope": "Bre's personal interface chrome; project-specific owner-approved exceptions only",
+  "colors": {
+    "black": "#000000",
+    "deepPink": "#FF1493",
+    "lightPink": "#FFB6D9",
+    "white": "#FFFFFF",
+    "gray100": "#B8B8B8",
+    "gray900": "#111111",
+    "gray850": "#1A1A1A",
+    "silver": "#C0C0C0",
+    "gray600": "#5E5E5E",
+    "pinkDark2": "#9A0957",
+    "pinkDark3": "#5B0633",
+    "pinkDark1": "#CD0D72"
+  }
+}

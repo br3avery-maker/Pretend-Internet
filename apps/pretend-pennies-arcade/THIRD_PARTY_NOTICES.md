@@ -1,0 +1,3 @@
+- **Bangers**, copyright 2010 The Bangers Project Authors, distributed under SIL Open Font License 1.1. Unmodified font vendored from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/bangers). See [the full license](web/vendor/OFL.txt). The standalone HTML embeds the same font.
+- BunBun visual artwork is a project asset adapted from the author's supplied mascot sheet and is not covered by the software MIT grant.
+- The 2048 code reuses logic from Melody's earlier game. This repository is not affiliated with the original 2048 game. No upstream 2048 package is installed.

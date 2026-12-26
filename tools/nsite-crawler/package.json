@@ -1,0 +1,20 @@
+{
+  "name": "@pretend-internet/nsite-crawler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled headless screenshot crawler for the Nsite Index (separate keyless browser step and project-key signing step)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "nostr-tools": "2.25.2",
+    "playwright": "1.56.1"
+  },
+  "devDependencies": {
+    "@pretend-internet/test-support": "file:../test-support"
+  }
+}

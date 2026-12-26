@@ -4,20 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>Pocket Reader · Pretend Internet</title>
-  <meta name="description" content="Offline Markdown, plain text, and HTML chapter reader with swipe navigation, focus mode, and persistent local reading position.">
+  <title>Pocket Reader · The Reading Room · Pretend Internet</title>
+  <meta name="description" content="The Reading Room: an offline Markdown, plain text, and HTML chapter reader with swipe navigation, focus mode, and a shelf that remembers your place.">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icon-192.png">
+  <link rel="manifest" href="../../site.webmanifest">
   <link rel="stylesheet" href="./skin.css">
 </head>
 <body>
   <header class="topbar" id="topbar">
-    <a class="brand" href="../../index.html">Pocket <span>Reader</span></a>
+    <a class="brand" href="../../index.html" aria-label="The Reading Room, back to the Pretend Internet directory">
+      <span class="brand-kicker">Pretend Internet</span>
+      <span class="brand-room">Pocket Reader <span aria-hidden="true">·</span> The Reading Room</span>
+    </a>
     <nav class="topnav" aria-label="Reader navigation">
-      <a href="../../index.html">Portal</a>
+      <a href="../../index.html">← Directory</a>
       <button type="button" class="nav-link" id="navShelfBtn">Shelf</button>
       <button type="button" class="nav-link" id="skinToggleBtn">Daylight</button>
       <button type="button" class="nav-link" id="helpBtn">Help</button>
     </nav>
-    <button type="button" class="primary" id="importTopBtn">Import file</button>
   </header>
 
   <button type="button" id="restoreChromeBtn" hidden aria-label="Show reader controls">Show controls</button>
@@ -27,20 +32,45 @@
 
   <main id="app">
     <section id="shelfView" aria-labelledby="shelfHeading">
-      <div class="shelf-header">
-        <div>
-          <h1 id="shelfHeading">Local Reading Shelf</h1>
-          <p class="meta" id="shelfSummary">Testing · Offline · Stored in browser localStorage</p>
+      <div class="room-intro">
+        <div class="room-intro-copy">
+          <p class="room-eyebrow">Room one · Pocket Reader</p>
+          <h1 id="shelfHeading">The Reading Room</h1>
+          <p class="room-lede">A quiet chair, a good lamp, and your own pages. Bring a Markdown, plain-text, or HTML file, paste a bit of writing, or start with the built-in sample.</p>
+          <p class="room-privacy">Nothing here is uploaded. Your shelf, bookmarks, type choices, and reading place stay in this browser on this device.</p>
+          <div class="room-actions">
+            <button type="button" class="primary" id="importRoomBtn">Import a file</button>
+            <button type="button" id="loadSampleBtn">Load synthetic sample</button>
+            <button type="button" id="pasteReadingBtn">Paste text</button>
+          </div>
         </div>
-        <div class="reader-controls">
-          <button type="button" id="pasteReadingBtn">New text</button>
-          <button type="button" id="loadSampleBtn">Load synthetic sample</button>
+        <aside class="room-lamp" aria-label="Reading Room notes">
+          <svg class="lamp-art" viewBox="0 0 130 86" aria-hidden="true">
+            <path d="M14 66 L64 46 L118 66 L68 76 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M66 46 L66 71" stroke="currentColor" stroke-width="2"/>
+            <path d="M32 61 Q46 56 58 63 M72 63 Q86 56 102 61" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M104 8 L104 24" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="104" cy="29" r="8" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+            <path d="M108 38 L113 52 L95 52 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <p><strong>Open all night.</strong> Works offline after the first visit.</p>
+          <p><strong>Small enough for a pocket.</strong> Imported files are kept under 2 MiB each. HTML is read as safe text and headings.</p>
+          <p><strong>No account, ever.</strong> One JSON export is your whole shelf.</p>
+        </aside>
+      </div>
+
+      <div class="shelf-heading-row">
+        <div>
+          <h2 id="shelfSubheading">On your shelf</h2>
+          <p class="meta" id="shelfSummary">0 readings saved · Offline · localStorage</p>
+        </div>
+        <div class="shelf-tools">
           <button type="button" id="exportShelfBtn">Export JSON</button>
           <button type="button" id="importBackupBtn">Restore JSON</button>
         </div>
       </div>
 
-      <div class="toolbar">
+      <div class="toolbar" id="shelfSearchToolbar" hidden>
         <label class="sr-only" for="shelfSearch">Search saved readings</label>
         <input type="search" id="shelfSearch" placeholder="Search titles or filenames..." autocomplete="off">
       </div>
@@ -48,12 +78,9 @@
       <p class="status-line" id="statusMessage" role="status" aria-live="polite"></p>
 
       <div id="emptyShelf" class="empty-state" hidden>
-        <h2>Your shelf is empty by default</h2>
-        <p>Public builds never bundle personal books or articles. Import a local <code>.md</code>, <code>.txt</code>, or <code>.html</code> file from your device, paste a reading, or load a clearly labeled synthetic sample to test chapter swiping and Focus Mode.</p>
-        <div class="book-actions">
-          <button type="button" class="primary" id="emptyImportBtn">Import local file</button>
-          <button type="button" id="emptySampleBtn">Load synthetic sample</button>
-        </div>
+        <p class="empty-mark" aria-hidden="true">*</p>
+        <h2>The shelf is empty. That is how a public room starts.</h2>
+        <p>No personal books or articles are bundled. Use <strong>Import a file</strong>, <strong>Paste text</strong>, or <strong>Load synthetic sample</strong> above to put the first reading on the shelf.</p>
       </div>
 
       <div id="bookGrid" class="book-grid" aria-label="Saved readings"></div>
@@ -115,12 +142,13 @@
 
   <div id="helpModal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <h2 id="helpTitle">Pocket Reader — Help</h2>
-      <p><strong>What this is:</strong> A standalone, offline-first chapter reader for Markdown, plain text, and sanitized HTML documents.</p>
-      <p><strong>How to start:</strong> Click <em>Import file</em> to load local <code>.md</code>, <code>.txt</code>, or <code>.html</code> files, paste text with <em>New text</em>, or try the <em>Load synthetic sample</em> button.</p>
+      <h2 id="helpTitle">The Reading Room — Help</h2>
+      <p><strong>What this is:</strong> Pocket Reader's room: a standalone, offline-first chapter reader for Markdown, plain text, and sanitized HTML documents.</p>
+      <p><strong>How to start:</strong> Press <em>Import a file</em> to load local <code>.md</code>, <code>.txt</code>, or <code>.html</code> files, press <em>Paste text</em> for something short, or try <em>Load synthetic sample</em>.</p>
       <p><strong>What works:</strong> Chapter splitting, swipe left/right and keyboard arrow navigation, scroll-hiding Focus Mode, adjustable font size, serif/sans toggle, bookmarks, Dark and Daylight skins, and JSON shelf backup.</p>
       <p><strong>Limitations:</strong> Imported HTML is converted to safe plain text and headings (scripts and external images are not executed). Binary EPUB/PDF archives are not parsed yet. Status is <em>testing</em> (browser-verified, not an installed Android APK release).</p>
       <p><strong>Where your data goes:</strong> All readings, bookmarks, and preferences stay strictly in this browser's <code>localStorage</code>. Nothing is uploaded or synced over a network.</p>
+      <p><strong>Offline:</strong> After the first visit, the Pretend Internet site saves a copy of this app in your browser. You can open it again with no network, and your shelf is still there.</p>
       <button type="button" class="primary" id="closeHelpBtn">Close help</button>
     </div>
   </div>
@@ -224,6 +252,8 @@
 
       $('shelfSummary').textContent = `${state.books.length} ${state.books.length === 1 ? 'reading' : 'readings'} saved · Offline · localStorage`;
       $('emptyShelf').hidden = state.books.length > 0;
+      $('shelfSearchToolbar').hidden = state.books.length === 0;
+      $('navShelfBtn').hidden = Boolean(state.activeBookId);
       const grid = $('bookGrid');
       grid.textContent = '';
 
@@ -331,6 +361,7 @@
 
     function render() {
       const hasBook = Boolean(getActiveBook());
+      $('navShelfBtn').hidden = hasBook;
       $('shelfView').hidden = hasBook;
       $('readerView').hidden = !hasBook;
       if (hasBook) {
@@ -409,6 +440,7 @@
         list.append(li);
       });
       $('tocModal').hidden = false;
+      $('closeTocBtn').focus();
     }
 
     function exportShelf() {
@@ -426,8 +458,7 @@
     }
 
     // Event wiring
-    $('importTopBtn').addEventListener('click', () => $('fileInput').click());
-    $('emptyImportBtn').addEventListener('click', () => $('fileInput').click());
+    $('importRoomBtn').addEventListener('click', () => $('fileInput').click());
     $('fileInput').addEventListener('change', async (e) => {
       await handleFileImport(e.target.files);
       e.target.value = '';
@@ -445,15 +476,8 @@
       render();
     };
     $('loadSampleBtn').addEventListener('click', loadSample);
-    $('emptySampleBtn').addEventListener('click', loadSample);
 
-    $('pasteReadingBtn').addEventListener('click', () => {
-      $('pasteDocTitle').value = '';
-      $('pasteDocBody').value = '';
-      $('pasteModal').hidden = false;
-      $('pasteDocTitle').focus();
-    });
-    $('cancelPasteBtn').addEventListener('click', () => { $('pasteModal').hidden = true; });
+    $('pasteReadingBtn').addEventListener('click', () => { $('pasteDocTitle').value = ''; $('pasteDocBody').value = ''; $('pasteModal').hidden = false; $('pasteDocTitle').focus(); });
     $('savePasteBtn').addEventListener('click', () => {
       const title = $('pasteDocTitle').value.trim();
       const body = $('pasteDocBody').value.trim();
@@ -512,7 +536,7 @@
     $('prevChapterBtn').addEventListener('click', () => stepChapter(-1));
     $('nextChapterBtn').addEventListener('click', () => stepChapter(1));
     $('tocBtn').addEventListener('click', openToc);
-    $('closeTocBtn').addEventListener('click', () => { $('tocModal').hidden = true; });
+    $('closeTocBtn').addEventListener('click', () => closeDialog('tocModal', 'tocBtn'));
 
     $('bookmarkChapterBtn').addEventListener('click', () => {
       const book = getActiveBook();
@@ -554,8 +578,23 @@
     });
 
     $('skinToggleBtn').addEventListener('click', toggleSkin);
-    $('helpBtn').addEventListener('click', () => { $('helpModal').hidden = false; $('closeHelpBtn').focus(); });
-    $('closeHelpBtn').addEventListener('click', () => { $('helpModal').hidden = true; });
+
+    function openDialog(id, focusId) {
+      $(id).hidden = false;
+      $(focusId).focus();
+    }
+    function closeDialog(id, returnId) {
+      if ($(id).hidden) return;
+      $(id).hidden = true;
+      if (returnId && $(returnId)) $(returnId).focus();
+    }
+    $('helpBtn').addEventListener('click', () => openDialog('helpModal', 'closeHelpBtn'));
+    $('closeHelpBtn').addEventListener('click', () => closeDialog('helpModal', 'helpBtn'));
+    $('helpModal').addEventListener('click', (e) => { if (e.target === $('helpModal')) closeDialog('helpModal', 'helpBtn'); });
+    $('tocModal').addEventListener('click', (e) => { if (e.target === $('tocModal')) closeDialog('tocModal', 'tocBtn'); });
+    $('pasteModal').addEventListener('click', (e) => { if (e.target === $('pasteModal')) closeDialog('pasteModal', 'pasteReadingBtn'); });
+    $('pasteReadingBtn').addEventListener('click', () => { $('pasteDocTitle').value = ''; $('pasteDocBody').value = ''; $('pasteModal').hidden = false; $('pasteDocTitle').focus(); });
+    $('cancelPasteBtn').addEventListener('click', () => closeDialog('pasteModal', 'pasteReadingBtn'));
 
     // Touch swipe navigation on reading surface
     let touchStart = null;
@@ -595,9 +634,9 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        $('helpModal').hidden = true;
-        $('tocModal').hidden = true;
-        $('pasteModal').hidden = true;
+        closeDialog('helpModal', 'helpBtn');
+        closeDialog('tocModal', 'tocBtn');
+        closeDialog('pasteModal', 'pasteReadingBtn');
         if (state.focusMode) {
           state.focusMode = false;
           renderReader();
@@ -615,6 +654,13 @@
     render();
     const restoredBook = getActiveBook();
     if (restoredBook) window.scrollTo({ top: restoredBook.scrollTop || 0, behavior: 'auto' });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>

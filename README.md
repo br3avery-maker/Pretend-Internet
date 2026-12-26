@@ -57,6 +57,7 @@ See [MVP acceptance and evidence](docs/MVP.md) and [the main portfolio issue #27
 
 ## Start here
 
+- **Visit the public site:** [Pretend Internet front door](https://pretend-internet-s3lnuy.freebuff.site) — two working rooms, Pocket Reader and Pocket Notes, with an offline copy and an honest [verification page](https://pretend-internet-s3lnuy.freebuff.site/verification.html). How to run and deploy: [docs/PUBLIC-SITE.md](docs/PUBLIC-SITE.md). Checks: [docs/PUBLIC-SITE-VERIFICATION.md](docs/PUBLIC-SITE-VERIFICATION.md).
 - **Understand the vision:** [Origins](docs/ORIGINS.md) → [PROJECT.md](PROJECT.md) → [workstreams](docs/WORKSTREAMS.md).
 - **Choose the actual next user workflow:** [Roadmap](ROADMAP.md) → [MVP gate](docs/MVP.md) → [recovery issue #3](https://github.com/br3avery-maker/Pretend-Internet/issues/3) and [portfolio issue #27](https://github.com/br3avery-maker/Pretend-Internet/issues/27).
 - **Build or maintain an existing app:** follow its own README, [DEVELOPMENT.md](DEVELOPMENT.md) (still a draft), [AGENTS.md](AGENTS.md), and [cross-app verification #28](https://github.com/br3avery-maker/Pretend-Internet/issues/28).
@@ -71,9 +72,9 @@ The sections below document existing small developer entry points and independen
 
 ## Build from the GitHub repository root (WebToApp Frontend)
 
-The root has a real static entry (`index.html`) and `package.json`. The build script copies the launcher and its existing Pocket Counter example into `dist/`.
+The root has a real static entry (`index.html`) and `package.json`. The build script copies the front door, the public verification page, fonts, icons, Pocket Reader, Pocket Notes, the launcher and its Pocket Counter example into `dist/`. It also runs the BreBre Colors v0 palette gate first when `python3` is available (the gate is always enforced by `npm run check` and the GitHub workflow).
 
-**Important WebToApp compatibility:** Its on-device npm environment can run a build script while `node` is not exposed as a shell command. The current build therefore uses **POSIX `sh`, `mkdir`, and `cp` only**. It does not call `node` and downloads no JavaScript build dependencies.
+**Important WebToApp compatibility:** Its on-device npm environment can run a build script while `node` is not exposed as a shell command. The current build therefore uses **POSIX `sh`, `mkdir`, and `cp` only** for the build itself. It does not call `node` and downloads no JavaScript build dependencies. Palette checking needs `python3`; where `python3` is missing, the build skips it with a note instead of failing, and CI or `npm run check` remains the deploy gate.
 
 In WebToApp → **Frontend → Import from GitHub**:
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Offline vintage Silent Dollz composition playground with layer placement and portable saves.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Silent Dollz · Assembly Room</title>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="mark">✳</span><div><strong>Silent Dollz</strong><small>ASSEMBLY ROOM</small></div></div>
+    <div class="topactions">
+      <span id="saveState" class="saveStatus" role="status" aria-live="polite">Loading originals…</span>
+      <button id="helpBtn" class="iconButton" title="Instructions" aria-label="Instructions">?</button>
+      <button id="importBtn" class="iconButton" title="Import a saved doll" aria-label="Import a saved doll">↥</button>
+      <button id="exportBtn" class="primaryButton" title="Export a portable package for ChatGPT">Export ↗</button>
+      <input type="file" accept=".zip,.json,application/zip,application/json" id="importFile" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stagePane" aria-label="Doll composition editor">
+      <div class="sectionRow">
+        <div class="sectionTitle"><span class="micro">01 / CANVAS</span><strong id="dollTitle">Untitled doll</strong></div>
+        <div class="rowButtons">
+          <button class="tiny" id="undoBtn" title="Undo">↶</button>
+          <button class="tiny" id="redoBtn" title="Redo">↷</button>
+          <button class="tiny" id="clearBtn" title="Clear layers">Clear</button>
+        </div>
+      </div>
+      <div class="stageHolder">
+        <div id="canvasFrame" class="canvasFrame" tabindex="0" aria-label="Doll canvas. Select an asset, then tap here to place it. Drag to adjust.">
+          <canvas id="scene" tabindex="0" width="256" height="224" aria-label="Pixel doll layer composition"></canvas>
+        </div>
+      </div>
+      <div class="stageBottom">
+        <div class="toolStatus"><span class="pinkDot"></span><span id="toolHint">Tap a part below, then tap the canvas to place it.</span></div>
+        <div class="rowButtons"><button id="growBtn" class="tiny" title="Expand transparent canvas while keeping all parts aligned">Expand</button><button id="gridBtn" class="tiny" aria-pressed="false">Grid</button></div>
+      </div>
+      <div class="stageTools">
+        <label class="fieldLabel" for="titleInput">DOLL NAME</label><input id="titleInput" maxlength="70" value="Untitled doll" aria-label="Name your doll">
+        <button id="shuffleBtn" class="shuffleAction">✦ Random doll</button>
+      </div>
+    </section>
+
+    <section class="collectionPane" aria-label="Parts and layers">
+      <div id="tabWardrobe" class="tabContent" data-tab="wardrobe">
+        <div class="panelIntro"><div><span class="micro">02 / ORIGINAL PARTS</span><h2>Wardrobe <span id="itemCount" class="muted">0</span></h2></div><button id="rerollBtn" class="tiny" title="Replace selected category randomly">↻ Category</button></div>
+        <div id="categoryTabs" class="categories" role="group" aria-label="Asset categories"></div>
+        <div class="searchRow"><input id="searchInput" type="search" placeholder="Filter by original filename…" aria-label="Search parts"><span id="listCount" class="muted"></span></div>
+        <div id="assetGrid" class="assetGrid" role="list" aria-label="Original sprite parts"></div>
+        <div class="shelfNote">Tap a part, then tap the canvas. Originals are never stretched automatically.</div>
+      </div>
+      <div id="tabLayers" class="tabContent" data-tab="layers" hidden>
+        <div class="panelIntro"><div><span class="micro">03 / YOUR COMPOSITION</span><h2>Layers <span id="layerCount" class="muted">0</span></h2></div><button id="dropLayerBtn" class="tiny">Remove selected</button></div>
+        <div id="layerList" class="layerList" aria-label="Layers, frontmost first"></div>
+        <div id="inspector" class="inspector" hidden>
+          <div class="inspectorHead"><span class="micro">SELECTED PART</span><strong id="selectedName"></strong></div>
+          <div class="nudgeGrid" role="group" aria-label="Nudge layer one original pixel"><button data-nudge="0,-1" aria-label="Move up">↑</button><button data-nudge="-1,0" aria-label="Move left">←</button><button data-nudge="1,0" aria-label="Move right">→</button><button data-nudge="0,1" aria-label="Move down">↓</button></div>
+          <div class="inspectorControls"><button id="toBackBtn">To back</button><button id="downBtn">Back 1</button><button id="upBtn">Front 1</button><button id="toFrontBtn">To front</button></div>
+          <div class="sliderRow"><label for="scaleSlider">Scale <output id="scaleValue">1×</output></label><input type="range" id="scaleSlider" min="0.5" max="4" step="0.25" value="1"></div>
+          <p class="muted smallText">Choose a layer, then tap the canvas to move its center. Drag or nudge for precise placement.</p>
+        </div>
+        <div id="layerEmpty" class="emptyPane">No parts placed yet. Open Wardrobe or tap Random doll.</div>
+      </div>
+      <div id="tabSaved" class="tabContent" data-tab="saved" hidden>
+        <div class="panelIntro"><div><span class="micro">04 / MY DOLLZ</span><h2>Saved dolls</h2></div><button id="saveLocalBtn" class="tiny">+ Save current</button></div>
+        <p class="smallText muted">Saved locally in this browser. Export a ZIP to bring your doll and its layers back to ChatGPT.</p>
+        <div id="saveList" class="saveList"></div>
+        <div class="saveFooter"><button id="exportBtn2" class="primaryButton">Export current doll for ChatGPT ↗</button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomNav" aria-label="Main navigation">
+    <button data-tab="wardrobe" class="navButton active" aria-current="page"><span class="navIcon">▦</span><span>Wardrobe</span></button>
+    <button data-tab="layers" class="navButton"><span class="navIcon">☷</span><span>Layers</span></button>
+    <button id="navRandom" class="navAction" title="Random doll" aria-label="Random doll">✦</button>
+    <button data-tab="saved" class="navButton"><span class="navIcon">▤</span><span>Saved</span></button>
+    <button id="navExport" class="navButton"><span class="navIcon">⇩</span><span>Export</span></button>
+    <a href="../../index.html" aria-label="Back to the Pretend Internet directory" style="flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:48px;min-width:48px;padding:3px 4px;color:inherit;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;">← Directory</a>
+  </nav>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="helpDialog" class="modal">
+  <h2>Build a little disaster ♡</h2>
+  <p>This collection uses the original tiny parts from Blossom's historical Silent Dollmaker. Some parts were made for different poses and body types, so random combinations are <strong>starting points</strong>, not guaranteed fits.</p>
+  <p><strong>To place:</strong> choose a part in Wardrobe, then tap wherever it belongs on the canvas. <strong>To adjust:</strong> select a layer in Layers, then tap the canvas, drag, or use the arrow controls. Layers keep their original pixel detail.</p>
+  <p><strong>To save:</strong> Saved keeps a local copy. <strong>Export</strong> creates one ZIP containing a PNG preview, editable placement recipe, and each selected original part. Upload that ZIP here so we can inspect your corrections.</p>
+  <p class="muted smallText">Source: Blossom Silent Dollmaker, recovered through Scrapebackmachine. Historic asset provenance does not establish ownership or redistribution rights. This personal study bundle is not an official reconstruction.</p>
+  <form method="dialog"><button class="primaryButton">Got it</button></form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

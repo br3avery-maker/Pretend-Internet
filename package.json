@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
+    "palette": "python3 -B scripts/check_ui_palette.py --json index.html about.html verification.html apps templates sw.js site site.webmanifest scripts/make-icons.mjs --exclude 'apps/silent-dollz/*' --exclude 'apps/lost-dollz-lab/*' --exclude 'apps/pixel-sticker-maker/*' --exclude 'apps/button-garden/*' --exclude 'apps/impossible-radio/*' --exclude 'apps/word-tide/*' --exclude 'apps/pretend-pennies-arcade/*' --exclude 'apps/nsite-index/*'",
     "build": "sh scripts/build-frontend.sh",
-    "check": "sh scripts/check-frontend.sh",
-    "lint": "node --check server.mjs && node --check portal-core.mjs && node --check apps/pocket-reader/reader-core.mjs && node --check apps/pocket-notes/notes-core.mjs && node --check apps/nsite-directory/directory-core.mjs",
+    "check": "sh scripts/check-frontend.sh && npm run palette",
+    "lint": "node --check server.mjs && node --check portal-core.mjs && node --check apps/pocket-reader/reader-core.mjs && node --check apps/pocket-notes/notes-core.mjs && node --check apps/nsite-directory/directory-core.mjs && node --check apps/nsite-index/nsite-core.js && node --check apps/nsite-index/nsite-volunteer.js && node --check tools/nsite-crawler/crawler-core.mjs && node --check tools/nsite-crawler/crawler.mjs && node --check tools/nsite-crawler/crawl.mjs && node --check tools/nsite-crawler/sign.mjs",
+    "test:crawler": "node --test tools/nsite-crawler/test/crawler.test.mjs",
     "test": "node --test tests/pretend-internet.test.mjs"
   }
 }

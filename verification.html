@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>How we checked this site · Pretend Internet</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: 'Bricolage Grotesque'; font-weight: 400 800; font-display: swap; src: url('./assets/fonts/bricolage-grotesque-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('./assets/fonts/atkinson-regular-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('./assets/fonts/atkinson-bold-latin.woff2') format('woff2'); }
+    :root {
+      --bg: #000000; --surface: #111111; --line: #5E5E5E; --line-strong: #B8B8B8;
+      --ink: #ffffff; --muted: #B8B8B8; --pink: #ff1493; --pink-soft: #FFB6D9; --on-pink: #000000;
+      --display: 'Bricolage Grotesque', sans-serif; --body: 'Atkinson Hyperlegible', sans-serif;
+    }
+    [data-skin="daylight"] {
+      color-scheme: light;
+      --bg: #FFFFFF; --surface: #ffffff; --line: #B8B8B8; --line-strong: #5E5E5E;
+      --ink: #000000; --muted: #5E5E5E; --pink: #CD0D72; --pink-soft: #9A0957; --on-pink: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--body); }
+    a { color: var(--pink-soft); text-underline-offset: 3px; }
+    a:hover { color: var(--pink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    button { font: inherit; color: inherit; }
+    .wrap { width: min(100% - 36px, 860px); margin-inline: auto; }
+    header { border-bottom: 1.5px solid var(--line); padding-top: env(safe-area-inset-top); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding-block: 8px; }
+    .wordmark { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font: 700 1.15rem/1 var(--display); text-decoration: none; letter-spacing: -0.02em; }
+    .wordmark span { color: var(--pink); }
+    .head-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+    .head-tools a, .head-tools button { display: inline-flex; align-items: center; min-height: 48px; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.92rem; }
+    .head-tools a { text-decoration: none; }
+    .head-tools button { border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+    .head-tools a:hover, .head-tools button:hover { background: var(--surface); }
+    main { padding-block: 34px 64px; }
+    h1 { font: 700 clamp(2rem, 5vw, 3.1rem) / 1.04 var(--display); letter-spacing: -0.03em; margin: 0 0 12px; }
+    h2 { font: 700 1.45rem/1.15 var(--display); letter-spacing: -0.02em; margin: 38px 0 10px; }
+    p { color: var(--muted); max-width: 68ch; }
+    strong { color: var(--ink); }
+    .meta { font-size: 0.92rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 0.82rem; }
+    td { color: var(--muted); }
+    td:first-child { color: var(--ink); font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-family: ui-monospace, Menlo, monospace; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+    .pass { background: var(--pink); color: var(--on-pink); }
+    .untested { border: 1px dashed var(--line-strong); color: var(--muted); }
+    .fail { border: 1px solid var(--pink); color: var(--pink-soft); }
+    ul { color: var(--muted); max-width: 68ch; }
+    li { margin-bottom: 6px; }
+    .callout { border: 1.5px solid var(--pink); border-radius: 6px; padding: 14px 16px; margin-top: 16px; background: var(--surface); }
+    .callout p { margin-bottom: 0; }
+    footer { margin-top: 44px; padding-top: 16px; border-top: 1.5px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+    footer a { display: inline-flex; align-items: center; min-height: 48px; }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 28px, 860px); }
+      table { font-size: 0.9rem; }
+      th, td { padding: 9px 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="wordmark" href="./index.html">Pretend<span> Internet</span></a>
+      <div class="head-tools">
+        <button type="button" id="skinToggleBtn" aria-pressed="false">Daylight</button>
+        <a href="./index.html">← Directory</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>How we checked this site</h1>
+    <p class="meta">Checked in a Chromium browser at two phone sizes (390 and 320 pixels wide). The site rows were checked on 22 December 2026. The new Nsite Index rows were checked on 25 December 2026, in a local run and then on the preview and production sites after launch. This page says in plain words what we tried, what works, and what we have not tried yet.</p>
+    <p>Every line below comes from something we actually did. Building the site and looking at a live page are different things, and we only count the live page.</p>
+
+    <h2>What works</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">What we tried</th><th scope="col">Result</th><th scope="col">What we saw</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>The front door list</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>Twelve real places showed from one list: The Reading Room, The Writing Desk, Silent Dollz · Assembly Room, Chaos Circuit · Lost Dollz Lab, Melody's Pixel Sticker Maker, The Button Garden, Impossible Radio · Puter's Playtime, Word Tide · Puter's Playtime, Pretend Pennies Arcade, Nsite Index, Folder Launcher and Pocket Counter. The summary read “12 real places listed · 10 open · 2 in progress”. Each row had a status light and the word next to it, one short line, what it needs, whether it saves, and a large door. No fake rows.</td>
+        </tr>
+        <tr>
+          <td>The menu drawer</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The Menu button at the top opens a drawer from the side. It lists all twelve places with their names and status lights, then About, then a small “under the hood” group. The list stays on the front door too.</td>
+        </tr>
+        <tr>
+          <td>Closing the drawer</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The drawer closed with the Close button, the dark backdrop, the Escape key, a swipe to the side, and the browser Back button. Focus moved into the drawer when it opened and came back to the Menu button when it closed.</td>
+        </tr>
+        <tr>
+          <td>Phone layout</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>At 320 and 390 pixels wide there was no sideways scrolling. Every link and button in the drawer and on the page was at least 48 pixels tall. One column, no card grid.</td>
+        </tr>
+        <tr>
+          <td>Opening places and coming back</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>All twelve rows opened real pages. Every place has a one-tap “← Directory” link back to the list, at least 48 pixels tall.</td>
+        </tr>
+        <tr>
+          <td>Imported places</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>Seven imported places opened from the directory at 390 and 320 pixels wide. Each main action worked: Silent Dollz placed doll parts from Random doll, Lost Dollz Lab added a look frame, Pixel Sticker Maker saved a named sticker, The Button Garden grew a flower, Impossible Radio turned on and changed station, Word Tide released words and caught one, and Pretend Pennies Arcade played 2048. Each “← Directory” link was 48 pixels tall and returned to the front door. No sideways scrolling and no page errors. Silent Dollz loads its script files from the site; the site served them with the right type.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>Opened from the directory at 390 and 320 pixels wide. It showed its saved snapshot, then refreshed from the live network. Its “← Directory” link was 48 pixels tall and returned to the front door. No sideways scrolling, no page errors, and no console errors. It needs the network and saves nothing of its own.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index version groups</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>In a local Chromium run at 390 and 320 pixels wide, the Nsite Index showed one row per group of versions instead of one row per site. The saved snapshot showed 717 groups and 1,084 versions after its normal filters. The “pr-###” row held 112 versions from one maker; the live relay showed 165. Tapping that row opened a timeline with the date, maker, file count, server count and a link for each version. New versions joined a group by cleaned title (for example “Site pr-12” joins “Site”), by identical files, or by the same declared source. Common titles such as “Home” did not join by title alone. The list had no sideways scrolling at 320 or 390 pixels wide.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index descriptions in the list</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>Each row now shows a description under the site name without a tap: one or two quiet lines, cut with an ellipsis. The full text stays in the details dialog. The site's own words come first. When the text comes from a volunteer note or from the index crawler, the row says so in a few words: “by a volunteer” or “by the index crawler”. The name, version count and date stay on the first two lines. Checked at 390 and 320 pixels wide with no sideways scrolling, no page errors and no missing files.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index Volunteer tab (real relays)</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The Volunteer tab is off by default. It read one declared file, `/index.html`, for “Money Bot” from `blossom.ditto.pub` (34,772 bytes, 0.14 seconds). It took the description from the page's own meta description and sent the note to `relay.ditto.pub` and `nos.lol` with a throwaway key kept in that tab. Both relays accepted it and returned it by id. On a fresh page at 390 and 320 pixels wide, both relays sent the note back. The row showed “1 volunteer note”, and the details dialog showed the note marked “Volunteer note · written by a volunteer” with “1 volunteer · no model · 34,772 bytes · 143 ms”. The saved size cap and idle switch survived a reload. No model ran. No links were followed and no page script ran. A local throwaway-relay test also passed earlier with a 593-byte test site.</td>
+        </tr>
+        <tr>
+          <td>Nsite Index index crawler (dry run and local fixture)</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>A dry run read two real sites from the live relay and the servers they list. One site loaded and gave a 390 by 844 screenshot (8,868 bytes). The other was refused because its declared files passed the 256 KB cap for one site. In a local test with a test relay and a test image server, the browser step loaded only declared files, blocked other requests, popups and downloads, took one screenshot, and saved its hash. A separate step then signed it with a test key, uploaded the image and published the record. On the page at 390 and 320 pixels wide, the row showed “by the index crawler”, the thumbnail loaded, the version timeline showed the picture and “Load: loaded”, and the details dialog showed the index's own observation block after the site's own words, with the index crawler's public identity `npub1mlq2p22gphrz32krkhh8905ezf0ngqashpul85a0dzwsh3mxvq8qg8f2rt`. No sideways scrolling and no page errors. A real record on the live relays is not published yet: it needs the project key in GitHub Actions secrets and a run of the workflow.</td>
+        </tr>
+        <tr>
+          <td>The About page</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>About says what this is, who made it (Chaoticka, with Buffy doing the building), and what it is not. It ends with one line and one link, and it says plainly that the link leaves the site.</td>
+        </tr>
+        <tr>
+          <td>Links that leave the site</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>Each outbound link says before it opens that it leaves Pretend Internet and which site it opens in a new tab.</td>
+        </tr>
+        <tr>
+          <td>Keeping your things</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The Reading Room and The Writing Desk kept readings, notes and reading position in this browser. Reload put them back. A visit book remembered which door was opened last, and returning from a place kept the count.</td>
+        </tr>
+        <tr>
+          <td>Offline copy</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>After the first visit, the site saved its own copy. With the network off, the directory still listed all six places, and the Reading Room and Writing Desk opened with your saved work.</td>
+        </tr>
+        <tr>
+          <td>Error and empty states</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>When the place list could not load, the page showed a plain message and no rows. A broken backup file gave a plain error in both rooms. Searching for a note that does not exist said “No matching notes.”</td>
+        </tr>
+        <tr>
+          <td>Daylight, keyboard and motion</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The Daylight switch turned the page white with black text. Keyboard focus showed a clear outline. With reduced motion turned on, the street drawing did not animate.</td>
+        </tr>
+        <tr>
+          <td>Colours</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The directory, menu, About page and this page use only black, pink, white and greys. No purple. We checked their source files for colours and found none outside the allowed set. Imported places and tools, including Nsite Index, keep the colours their authors gave them, because we do not recolour other people's work.</td>
+        </tr>
+        <tr>
+          <td>Build, checks and publish</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>The site built cleanly, the checks passed, and the site was published and opened at its live address in a fresh browser.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>What is not tested yet</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">What we did not try</th><th scope="col">Result</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A real phone or an installed app</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>We used phone-sized windows in a desktop browser. We did not install the app on a phone or try a physical device.</td>
+        </tr>
+        <tr>
+          <td>Other browsers</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>Only Chromium was opened. Firefox and Safari were not tried.</td>
+        </tr>
+        <tr>
+          <td>A screen reader</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>Labels, headings and focus styles are in place, but no screen-reader session was run.</td>
+        </tr>
+        <tr>
+          <td>Real browser zoom</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>We only tested the same layout width as 200% zoom. The zoom control or pinch gesture itself was not used.</td>
+        </tr>
+        <tr>
+          <td>Pixel-by-pixel colour check of pictures</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>We checked the source files for colours and spot-checked what the browser showed. We did not scan the saved pictures pixel by pixel.</td>
+        </tr>
+        <tr>
+          <td>Automated check on GitHub</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>The automated check was run here, but nothing was pushed to GitHub, so it has not run there yet.</td>
+        </tr>
+        <tr>
+          <td>Some imported place extras</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>Only the main action of each imported place was tried. Other features were not tried here, such as hearing Impossible Radio's sound, opening its WAV or PNG downloads, playing Number Links or using the ticket counter in Pretend Pennies Arcade, and importing EPUB or HTML books into Pocket Reader. Nsite Index was tried online only; its offline view and the relay's other features were not tried. The Volunteer tab was tried with one local test site only, not with many sites at once, and its automatic Volunteer mode and Site Scan batch were not run end to end. The headless screenshot crawler is built, but its scheduled GitHub Actions run and a real signed record on the live relays have not been run yet; only a real dry run and a local test relay run were done. No model runs. A real phone was not used: the 390 pixel test was a desktop Chromium window with no phone hardware, so its memory and speed do not predict a phone.</td>
+        </tr>
+        <tr>
+          <td>Downloaded file contents</td>
+          <td><span class="pill untested">NOT TESTED</span></td>
+          <td>Download names and shapes were checked earlier. The downloaded file bytes from the live site were not opened here.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>What failed</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">What we tried</th><th scope="col">Result</th><th scope="col">What happened</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>An older Drive archive link</td>
+          <td><span class="pill fail">FAILED</span></td>
+          <td>The link asked for a Google sign-in instead of opening the archive. It is not used. The site uses the real places from this project instead.</td>
+        </tr>
+        <tr>
+          <td>An earlier offline test</td>
+          <td><span class="pill fail">TEST METHOD FAILED</span></td>
+          <td>The first way we turned the network off did not stop the page from loading. We switched to another way, and the offline copy then worked as described above. The site was not at fault.</td>
+        </tr>
+        <tr>
+          <td>Volunteer notes on `relay.nsite.lol`</td>
+          <td><span class="pill fail">CLOSED TO NOTES</span></td>
+          <td>That relay still serves site manifests, but it refused a volunteer note with: “blocked: only relay lists, blossom server lists, and NIP-5A manifest/snapshot events are allowed”. Volunteer notes now go to `relay.ditto.pub` and `nos.lol` instead. The test image upload to `blossom.ditto.pub` was accepted and returned the same bytes.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p>What your things do: readings, notes, bookmarks, settings, reading position, and the visit book stay in this browser. Nothing is uploaded. Clearing site data removes them, so export a copy first if you want to keep it.</p>
+    </div>
+
+    <footer>
+      <p>Pretend Internet · written from the actual runs on 22, 25 and 26 December 2026.</p>
+      <a href="./index.html">← Return to the directory</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var KEY = 'pretend-internet:skin';
+      var root = document.documentElement;
+      var btn = document.getElementById('skinToggleBtn');
+      function apply() {
+        var daylight = false;
+        try { daylight = localStorage.getItem(KEY) === 'daylight'; } catch (e) {}
+        root.dataset.skin = daylight ? 'daylight' : '';
+        btn.textContent = daylight ? 'Dark' : 'Daylight';
+        btn.setAttribute('aria-pressed', String(daylight));
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', daylight ? '#FFFFFF' : '#000000');
+      }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.skin === 'daylight' ? 'dark' : 'daylight';
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        apply();
+      });
+      apply();
+    })();
+  </script>
+</body>
+</html>

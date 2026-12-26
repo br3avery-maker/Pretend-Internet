@@ -1,0 +1,113 @@
+{
+  "schema": "pretend-internet.places.v1",
+  "places": [
+    {
+      "id": "reading-room",
+      "title": "The Reading Room",
+      "line": "A quiet chair for your own pages, with chapters that remember where you stopped.",
+      "entry": "./apps/pocket-reader/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "writing-desk",
+      "title": "The Writing Desk",
+      "line": "A plain notebook on white paper that saves while you type and keeps your notes close.",
+      "entry": "./apps/pocket-notes/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "silent-dollz",
+      "title": "Silent Dollz · Assembly Room",
+      "line": "Dress a little goth doll from 925 old pixel parts, then save her or pack her up to take home.",
+      "entry": "./apps/silent-dollz/index.html",
+      "needs": "server",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "lost-dollz-lab",
+      "title": "Chaos Circuit · Lost Dollz Lab",
+      "line": "Pick ears and a face from an old doll atlas, add looks, and save a small animated sticker.",
+      "entry": "./apps/lost-dollz-lab/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "pixel-sticker-maker",
+      "title": "Melody's Pixel Sticker Maker",
+      "line": "Draw a tiny 16 × 16 sticker in a few taps, name it, and keep it on your own shelf.",
+      "entry": "./apps/pixel-sticker-maker/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "button-garden",
+      "title": "The Button Garden",
+      "line": "Plant silver, pink, and pearl buttons, turn the key, and grow seven impossible flowers.",
+      "entry": "./apps/button-garden/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "impossible-radio",
+      "title": "Impossible Radio · Puter's Playtime",
+      "line": "Tune five made-up radio stations that make all their sounds live on your device.",
+      "entry": "./apps/impossible-radio/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "word-tide",
+      "title": "Word Tide · Puter's Playtime",
+      "line": "Send a sentence out as paper fish, then catch the words and make a small found poem.",
+      "entry": "./apps/word-tide/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "pretend-pennies-arcade",
+      "title": "Pretend Pennies Arcade",
+      "line": "Play 2048 and Number Links with shared pretend pennies and separate saved boards.",
+      "entry": "./apps/pretend-pennies-arcade/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "open"
+    },
+    {
+      "id": "nsite-index",
+      "title": "Nsite Index",
+      "line": "Every nsite on the relay, read from the network itself.",
+      "entry": "./apps/nsite-index/index.html",
+      "needs": "network",
+      "saves": false,
+      "status": "open"
+    },
+    {
+      "id": "folder-launcher",
+      "title": "Folder Launcher",
+      "line": "Open HTML and ZIP sites from one folder you choose — the web fallback for the Android launcher.",
+      "entry": "./apps/folder-launcher/web2app/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "in progress"
+    },
+    {
+      "id": "pocket-counter",
+      "title": "Pocket Counter",
+      "line": "A tiny counting demo from the starter template, kept as a test door.",
+      "entry": "./templates/mini-app/index.html",
+      "needs": "nothing",
+      "saves": true,
+      "status": "in progress"
+    }
+  ]
+}

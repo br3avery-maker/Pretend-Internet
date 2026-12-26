@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>Pocket Notes · Pretend Internet</title>
-  <meta name="description" content="Offline local-first notebook with search, tag filtering, Markdown preview, undo delete, and JSON or Markdown backup.">
+  <title>Pocket Notes · The Writing Desk · Pretend Internet</title>
+  <meta name="description" content="The Writing Desk: an offline notebook with search, tag filtering, Markdown preview, undo delete, and JSON or Markdown backup.">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icon-192.png">
+  <link rel="manifest" href="../../site.webmanifest">
   <link rel="stylesheet" href="./skin.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="../../index.html">Pocket <span>Notes</span></a>
+    <a class="brand" href="../../index.html" aria-label="The Writing Desk, back to the Pretend Internet directory">
+      <span class="brand-kicker">Pretend Internet</span>
+      <span class="brand-room">Pocket Notes <span aria-hidden="true">·</span> The Writing Desk</span>
+    </a>
     <nav class="topnav" aria-label="Notes navigation">
-      <a href="../../index.html">Portal</a>
-      <button type="button" class="nav-link" id="skinToggleBtn">Daylight</button>
+      <a href="../../index.html">← Directory</a>
+      <button type="button" class="nav-link" id="skinToggleBtn" aria-pressed="false">Daylight</button>
       <button type="button" class="nav-link" id="helpBtn">Help</button>
     </nav>
     <button type="button" class="primary" id="newNoteBtn">New note</button>
@@ -22,7 +28,11 @@
   <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
 
   <main class="workspace">
-    <aside class="sidebar" aria-label="Saved notes">
+    <aside class="sidebar" aria-label="Desk drawer: saved notes">
+      <div class="drawer-head">
+        <h2>Desk drawer</h2>
+        <span class="meta" id="noteCount">0 notes</span>
+      </div>
       <label class="sr-only" for="searchInput">Search notes</label>
       <input type="search" id="searchInput" placeholder="Search titles, text, tags..." autocomplete="off">
 
@@ -49,9 +59,32 @@
       </div>
 
       <div id="emptyEditor" class="empty-editor">
-        <h2>Start writing offline</h2>
-        <p>Notes save automatically to this browser's localStorage. Create a note to begin, or import a previous JSON backup.</p>
-        <button type="button" class="primary" id="emptyNewBtn">Create first note</button>
+        <div class="desk-intro">
+          <p class="desk-eyebrow">Room two · Pocket Notes</p>
+          <h1>The Writing Desk</h1>
+          <p class="desk-lede">A clear corner, a fresh sheet, and nothing asking for your email. Pocket Notes is a plain notebook that saves while you type, folds your tags and checklists into shape, and keeps every sheet in this browser.</p>
+          <ul class="desk-notes">
+            <li>One note is one sheet. Write plain text or simple Markdown, then flip to <strong>Preview</strong> for headings, checklists, quotes, and code.</li>
+            <li>Pin the sheets that matter, tag the rest, search the drawer, and archive what is finished.</li>
+            <li>Deleted a note by accident? Undo is right there. Export JSON when you want a file of your own.</li>
+          </ul>
+          <p class="desk-hint">Press <strong>New note</strong> at the top of the room to lay down your first sheet. It saves before you finish thinking about it.</p>
+        </div>
+        <div class="desk-sketch" aria-hidden="true">
+          <div class="sketch-paper">
+            <span class="tape left"></span>
+            <span class="tape right"></span>
+            <p class="sketch-title">A note for later</p>
+            <ul class="sketch-lines">
+              <li><span class="box">[x]</span> open the pink door</li>
+              <li><span class="box">[ ]</span> write down the small idea</li>
+              <li><span class="box">[ ]</span> close the tab and come back</li>
+            </ul>
+            <p class="sketch-quote">This stays in my browser. Nobody else gets a copy.</p>
+            <div class="sketch-tags"><span>#tiny</span><span>#offline</span><span>#mine</span></div>
+            <p class="sketch-meta"><span>Saved locally</span><span>24 words</span></p>
+          </div>
+        </div>
       </div>
 
       <div id="editorContainer" hidden>
@@ -67,20 +100,22 @@
           </div>
         </div>
 
-        <label class="sr-only" for="noteTitleInput">Note title</label>
-        <input type="text" id="noteTitleInput" class="title-input" placeholder="Note title">
+        <div class="paper-sheet">
+          <label class="sr-only" for="noteTitleInput">Note title</label>
+          <input type="text" id="noteTitleInput" class="title-input" placeholder="Note title">
 
-        <label class="sr-only" for="noteTagsInput">Tags (comma separated)</label>
-        <input type="text" id="noteTagsInput" class="tags-input" placeholder="Tags (comma separated, e.g. ideas, offline, checklist)">
+          <label class="sr-only" for="noteTagsInput">Tags (comma separated)</label>
+          <input type="text" id="noteTagsInput" class="tags-input" placeholder="Tags (comma separated, e.g. ideas, offline, checklist)">
 
-        <label class="sr-only" for="noteBodyInput">Note content</label>
-        <textarea id="noteBodyInput" class="body-textarea" placeholder="Write in plain text or Markdown (# Heading, - [ ] task, > quote)..."></textarea>
+          <label class="sr-only" for="noteBodyInput">Note content</label>
+          <textarea id="noteBodyInput" class="body-textarea" placeholder="Write in plain text or Markdown (# Heading, - [ ] task, &gt; quote)..."></textarea>
 
-        <div id="previewSurface" class="preview-surface" hidden></div>
+          <div id="previewSurface" class="preview-surface" hidden></div>
 
-        <div class="status-bar">
-          <span id="statsLine">0 words · 0 chars</span>
-          <span id="saveStatus" role="status" aria-live="polite">Saved locally</span>
+          <div class="status-bar">
+            <span id="statsLine">0 words · 0 chars</span>
+            <span id="saveStatus" role="status" aria-live="polite">Saved locally</span>
+          </div>
         </div>
       </div>
     </section>
@@ -88,12 +123,13 @@
 
   <div id="helpModal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <h2 id="helpTitle">Pocket Notes — Help</h2>
-      <p><strong>What this is:</strong> A standalone offline notebook and scratchpad with Markdown preview, tags, pinning, and portable backups.</p>
-      <p><strong>How to start:</strong> Click <em>New note</em>, enter a title and body, and optionally add comma-separated tags. Switch between <em>Edit</em> and <em>Preview</em> to inspect formatted headings, lists, checklists, and quotes.</p>
+      <h2 id="helpTitle">The Writing Desk — Help</h2>
+      <p><strong>What this is:</strong> Pocket Notes' room: a standalone offline notebook and scratchpad with Markdown preview, tags, pinning, and portable backups.</p>
+      <p><strong>How to start:</strong> Press <em>New note</em> at the top of the room, enter a title and body, and optionally add comma-separated tags. Switch between <em>Edit</em> and <em>Preview</em> to inspect formatted headings, lists, checklists, and quotes.</p>
       <p><strong>What works:</strong> Instant local saving, search, tag filters, pinning, archiving, Undo delete, Dark and Daylight skins, and JSON or Markdown export/import.</p>
       <p><strong>Limitations:</strong> Plain-text/Markdown only (no embedded image attachments). Status is <em>testing</em> (browser-verified, not an installed Android APK release).</p>
       <p><strong>Where your data goes:</strong> All notes remain in this browser's <code>localStorage</code>. Nothing is sent to a server or account. Use <em>Export JSON</em> to keep your own backup.</p>
+      <p><strong>Offline:</strong> After the first visit, the Pretend Internet site saves a copy of this app in your browser. You can open it again with no network, and your notes are still there.</p>
       <button type="button" class="primary" id="closeHelpBtn">Close help</button>
     </div>
   </div>
@@ -130,6 +166,7 @@
         const isDaylight = saved === 'daylight';
         document.documentElement.dataset.skin = isDaylight ? 'daylight' : '';
         $('skinToggleBtn').textContent = isDaylight ? 'Dark' : 'Daylight';
+        $('skinToggleBtn').setAttribute('aria-pressed', String(isDaylight));
       } catch {
         // ignore
       }
@@ -139,6 +176,9 @@
       const next = document.documentElement.dataset.skin === 'daylight' ? 'dark' : 'daylight';
       document.documentElement.dataset.skin = next === 'daylight' ? 'daylight' : '';
       $('skinToggleBtn').textContent = next === 'daylight' ? 'Dark' : 'Daylight';
+      $('skinToggleBtn').setAttribute('aria-pressed', String(next === 'daylight'));
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next === 'daylight' ? '#FFFFFF' : '#000000');
       try { localStorage.setItem(SKIN_KEY, next); } catch { /* ignore */ }
     }
 
@@ -204,6 +244,7 @@
         tag: state.tag,
         showArchived: state.showArchived,
       });
+      $('noteCount').textContent = `${visible.length} shown · ${state.notes.length} saved`;
 
       if (!visible.length) {
         const p = document.createElement('p');
@@ -232,6 +273,9 @@
           state.selectedId = note.id;
           saveNotes();
           render();
+          if (window.matchMedia('(max-width: 860px)').matches) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
         });
         list.append(btn);
       }
@@ -359,7 +403,6 @@
     }
 
     $('newNoteBtn').addEventListener('click', createAndSelectNote);
-    $('emptyNewBtn').addEventListener('click', createAndSelectNote);
     $('searchInput').addEventListener('input', (e) => { state.query = e.target.value; renderList(); });
     $('activeTabBtn').addEventListener('click', () => { state.showArchived = false; render(); });
     $('archiveTabBtn').addEventListener('click', () => { state.showArchived = true; render(); });
@@ -441,10 +484,17 @@
     });
 
     $('skinToggleBtn').addEventListener('click', toggleSkin);
+
+    function closeHelp() {
+      if ($('helpModal').hidden) return;
+      $('helpModal').hidden = true;
+      $('helpBtn').focus();
+    }
     $('helpBtn').addEventListener('click', () => { $('helpModal').hidden = false; $('closeHelpBtn').focus(); });
-    $('closeHelpBtn').addEventListener('click', () => { $('helpModal').hidden = true; });
+    $('closeHelpBtn').addEventListener('click', closeHelp);
+    $('helpModal').addEventListener('click', (e) => { if (e.target === $('helpModal')) closeHelp(); });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') $('helpModal').hidden = true;
+      if (e.key === 'Escape') closeHelp();
     });
 
     loadSkin();
@@ -453,6 +503,13 @@
       state.selectedId = filterNotes(state.notes)[0]?.id || null;
     }
     render();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>

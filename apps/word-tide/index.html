@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Word Tide · Puter's Playtime</title>
+  <style>
+:root{--black:#000000;--deep:#FF1493;--light:#FFB6D9;--white:#FFFFFF;--silver:#C0C0C0;--dim:#B8B8B8;--gray:#5E5E5E;--dark:#111111;--panel:#1A1A1A;--pinkdark:#9A0957}
+*{box-sizing:border-box}html{background:var(--black);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{margin:0;min-height:100dvh;background:var(--black)}button,textarea{font:inherit}button{border:1px solid var(--gray);color:var(--white);background:var(--dark);padding:11px 14px;min-height:44px;border-radius:12px;cursor:pointer;touch-action:manipulation}button:hover{border-color:var(--deep)}button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--light);outline-offset:3px}.primary{background:var(--deep);border-color:var(--deep);color:var(--black);font-weight:800}.primary:hover{background:var(--light);border-color:var(--light)}.app{max-width:920px;margin:auto;padding:clamp(12px,3vw,28px) 16px 40px}.masthead{margin:10px 0 26px}.eyebrow,.waterhead,.waterfoot,.micro,footer{font-size:11px;letter-spacing:.09em;color:var(--dim)}.eyebrow{font-weight:800;letter-spacing:.16em}.masthead h1{font-size:clamp(46px,10vw,88px);line-height:.95;letter-spacing:-.07em;margin:12px 0}.masthead h1 span{color:var(--deep)}.masthead h1 .star{font-size:.4em;vertical-align:top;letter-spacing:0;margin-left:10px}.masthead p{color:var(--silver);margin:0;font-size:15px}.source{margin-bottom:20px}.source label{display:block;font-size:13px;color:var(--light);font-weight:750;margin:0 0 8px}.source textarea{display:block;resize:vertical;width:100%;min-height:86px;background:var(--dark);color:var(--white);border:1px solid var(--gray);border-radius:14px;padding:14px;line-height:1.5}.actionrow{display:flex;align-items:center;gap:8px;margin-top:10px}.actionrow.wrap{flex-wrap:wrap}.water{border:1px solid var(--gray);border-radius:16px;overflow:hidden;background:var(--black)}.waterhead,.waterfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px}.waterhead{border-bottom:1px solid var(--panel);font-weight:800}.waterfoot{border-top:1px solid var(--panel);text-transform:none;letter-spacing:0}.waterfoot button{font-size:12px;padding:7px 11px;min-height:38px}#sea{display:block;width:100%;height:clamp(260px,43vw,380px);cursor:crosshair;touch-action:manipulation}.poemsection{padding:24px 0 10px}.poemhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.poemhead h2{font-size:21px;margin:0 0 14px}.poemhead span{font-size:12px;color:var(--silver)}.poem{min-height:105px;padding:15px;border-left:3px solid var(--deep);background:var(--dark);border-radius:0 12px 12px 0;display:flex;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:5px 6px}.poem .placeholder{color:var(--dim);font-style:italic;font-size:14px;margin:9px 0}.poem button{background:var(--panel);border-color:var(--gray);color:var(--white);padding:7px 9px;min-height:34px;border-radius:8px;font-family:Georgia,serif;font-size:18px}.poem button:hover{border-color:var(--deep);color:var(--light)}.poem .break{flex-basis:100%;height:2px;position:relative}.poem .break button{position:absolute;top:-15px;right:0;font:11px system-ui,sans-serif;color:var(--dim);border:0;min-height:22px;background:transparent;padding:0 5px}.exports{margin-top:18px}.micro{letter-spacing:0;line-height:1.5;margin:13px 0 0}.accessible{margin-top:12px;border-top:1px solid var(--panel);padding-top:12px}.accessible summary{cursor:pointer;color:var(--silver);font-size:13px;padding:10px 0}.wordlist{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 18px}.wordlist button{min-height:38px;padding:7px 10px}.wordlist .empty{font-size:13px;color:var(--dim)}footer{border-top:1px solid var(--panel);margin-top:26px;padding-top:18px;line-height:1.6}@media(max-width:440px){.app{padding-left:12px;padding-right:12px}.masthead{margin-top:6px;margin-bottom:20px}.masthead h1{font-size:clamp(44px,12vw,60px)}.exports{flex-wrap:wrap}.exports button{flex:1 1 150px}.waterhead,.waterfoot{font-size:10px}.waterfoot button{font-size:11px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+  <main class="app">
+    <a href="../../index.html" aria-label="Back to the Pretend Internet directory" style="display:inline-flex;align-items:center;min-height:48px;padding:0 4px;margin:0 0 4px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← Directory</a>
+    <header class="masthead">
+      <div class="eyebrow">PUTER'S PLAYTIME · A LITTLE WORD GAME</div>
+      <h1>WORD <span>TIDE</span><span class="star">✳</span></h1>
+      <p>Send a sentence out to sea. Catch its words in a different order.</p>
+    </header>
+    <section class="source" aria-label="Words to release">
+      <label for="sourceText">Words for the water</label>
+      <textarea id="sourceText" rows="3" maxlength="650" spellcheck="false">the moon kept a notebook of rain
+and every cloud signed its name
+a little silence learned to swim
+somewhere between the shore and home</textarea>
+      <div class="actionrow">
+        <button class="primary" id="release">Release words <span aria-hidden="true">↗</span></button>
+        <button id="sample" title="Try a different starting verse">Another verse</button>
+      </div>
+    </section>
+    <section class="water" aria-label="Floating words">
+      <div class="waterhead"><span>THE OPEN WATER</span><span id="count">0 afloat · 0 caught</span></div>
+      <canvas id="sea" role="img" aria-label="Animated paper-fish words. Tap a fish to collect its word into your poem."></canvas>
+      <div class="waterfoot">
+        <span>Tap a fish · stir for more</span>
+        <button id="shuffle" aria-label="Stir the remaining words">↝ Stir the tide</button>
+      </div>
+    </section>
+    <section class="poemsection" aria-label="Your found poem">
+      <div class="poemhead"><h2>What washed ashore</h2><span id="poemcount">0 words</span></div>
+      <div id="poem" class="poem" aria-live="polite"><p class="placeholder">Nothing caught yet. The water is patient.</p></div>
+      <div class="actionrow wrap">
+        <button id="linebreak">↵ New line</button>
+        <button id="undo">↶ Undo</button>
+        <button id="clear">Clear poem</button>
+      </div>
+      <div class="actionrow exports">
+        <button class="primary" id="png">Save postcard · PNG</button>
+        <button id="txt">Save poem · TXT</button>
+      </div>
+      <p class="micro">Words you catch appear here. Tap a caught word to send it back. The sea and your poem stay on this device.</p>
+    </section>
+    <details class="accessible">
+      <summary>Choose from a text list instead</summary>
+      <div id="wordList" class="wordlist" aria-label="Available floating words"></div>
+    </details>
+    <footer>AN ORIGINAL LITTLE THING · CC0 · NO NETWORK, NO SCORE, NO DEADLINE</footer>
+  </main>
+  <script>
+/* Word Tide · Original Playtime experiment · CC0 1.0 */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const C = Object.freeze({black:'#000000',deep:'#FF1493',light:'#FFB6D9',white:'#FFFFFF',silver:'#C0C0C0',dim:'#B8B8B8',gray:'#5E5E5E',dark:'#111111',panel:'#1A1A1A'});
+  const verses = [
+    'the moon kept a notebook of rain\nand every cloud signed its name\na little silence learned to swim\nsomewhere between the shore and home',
+    'a paper boat carried a pocketful of stars\nthe river forgot where it was going\nand a very small lighthouse\nlearned how to ask for directions',
+    'the kettle dreamed of thunder\na moth invented the morning\nthree lost minutes found each other\nin the garden behind tomorrow',
+    'the library lent its last umbrella\nto a storm that had forgotten how to leave\nmeanwhile a snail drew a map\nof every beautiful detour'
+  ];
+  const canvas = $('sea'), ctx = canvas.getContext('2d');
+  let fish=[], poem=[], nextId=1, tideOffset=0, width=700, height=330, frame=0, last=0;
+  const reduceMotion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const key='puter-playtime-word-tide-v1';
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function splitWords(text){return text.replace(/[\u0000-\u001f]+/g,' ').trim().split(/\s+/u).filter(Boolean).map(x=>x.slice(0,28)).slice(0,36);}
+  function poemText(){let out='';for(const token of poem){if(token.kind==='break'){out=out.trimEnd()+'\n';}else{out+=token.text+' ';}}return out.trim();}
+  function persist(){try{localStorage.setItem(key,JSON.stringify({source:$('sourceText').value,poem:poem.map(x=>({kind:x.kind,id:x.id,text:x.text}))}));}catch(_){}}
+  function resize(){const rect=canvas.getBoundingClientRect();width=Math.max(280,rect.width);height=Math.max(240,rect.height);const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+  function release(restore=[]){
+    const words=splitWords($('sourceText').value);tideOffset=0;
+    fish=words.map((text,i)=>({id:nextId++,text,x:clamp((i%6+.55)/6+rand(-.045,.045),.08,.9),y:clamp((Math.floor(i/6)+.5)/Math.max(1,Math.ceil(words.length/6))+rand(-.05,.05),.12,.88),vx:rand(.000015,.000045)*(Math.random()<.5?-1:1),vy:rand(-.000015,.000015),phase:rand(0,Math.PI*2),caught:false}));
+    poem=[];
+    if(restore.length){for(const item of restore){if(item.kind==='break'){poem.push({kind:'break'});continue;}const target=fish.find(f=>!f.caught && f.text===item.text);if(target){target.caught=true;poem.push({kind:'word',id:target.id,text:target.text});}}}
+    render();persist();
+  }
+  function render(){
+    const caught=fish.filter(f=>f.caught).length;
+    $('count').textContent=`${fish.length-caught} afloat · ${caught} caught`;
+    $('poemcount').textContent=`${caught} word${caught===1?'':'s'}`;
+    const poemEl=$('poem');poemEl.replaceChildren();
+    if(!poem.length){const p=document.createElement('p');p.className='placeholder';p.textContent='Nothing caught yet. The water is patient.';poemEl.append(p);}
+    for(let i=0;i<poem.length;i++){
+      const token=poem[i];
+      if(token.kind==='break'){
+        const span=document.createElement('span');span.className='break';const b=document.createElement('button');b.type='button';b.textContent='remove ↵';b.setAttribute('aria-label','Remove line break');b.addEventListener('click',()=>removeToken(i));span.append(b);poemEl.append(span);
+      }else{
+        const b=document.createElement('button');b.type='button';b.textContent=token.text;b.title='Send back to sea';b.setAttribute('aria-label',`Release ${token.text} back into the water`);b.addEventListener('click',()=>removeToken(i));poemEl.append(b);
+      }
+    }
+    $('undo').disabled=!poem.length;
+    $('linebreak').disabled=!poem.length || poem[poem.length-1]?.kind==='break';
+    const wordList=$('wordList');wordList.replaceChildren();
+    const available=fish.filter(f=>!f.caught);
+    if(!available.length){const p=document.createElement('p');p.className='empty';p.textContent='All the words are ashore.';wordList.append(p);}
+    for(const f of available){const b=document.createElement('button');b.type='button';b.textContent=f.text;b.addEventListener('click',()=>catchWord(f.id));wordList.append(b);}
+    draw();
+  }
+  function catchWord(id){const f=fish.find(f=>f.id===id);if(!f||f.caught)return;f.caught=true;poem.push({kind:'word',id:f.id,text:f.text});render();persist();}
+  function removeToken(i){const [token]=poem.splice(i,1);if(token?.kind==='word'){const f=fish.find(f=>f.id===token.id);if(f)f.caught=false;}render();persist();}
+  function visibleFish(){
+    const available=fish.filter(f=>!f.caught);
+    const count=Math.min(width<560?8:9,available.length);
+    return Array.from({length:count},(_,i)=>available[(tideOffset+i)%available.length]);
+  }
+  function stir(){
+    const available=fish.filter(f=>!f.caught);
+    if(available.length>1){tideOffset=(tideOffset+(width<560?8:9))%available.length;
+      if(available.length<=(width<560?8:9))fish.sort(()=>Math.random()-.5);
+      for(const f of available)f.phase=rand(0,7);
+    }
+    draw();
+  }
+  function drawBackground(){
+    ctx.fillStyle=C.black;ctx.fillRect(0,0,width,height);
+    ctx.lineWidth=1;
+    for(let j=0;j<9;j++){
+      const y=height*(.12+j*.102);ctx.beginPath();ctx.strokeStyle=j%3===0?C.gray:C.panel;
+      for(let x=0;x<=width;x+=8){const yy=y+Math.sin(x*.013+frame*.004+j*.65)*(3+j*.2);if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();
+    }
+    for(let i=0;i<35;i++){const x=((i*97+19)%997)/997*width,y=((i*173+71)%991)/991*height;ctx.fillStyle=i%5===0?C.deep:C.gray;ctx.fillRect(x,y,i%4===0?2:1,i%4===0?2:1);}
+    ctx.fillStyle=C.light;ctx.font='11px system-ui';ctx.globalAlpha=.65;ctx.fillText('THE CURRENT IS MOSTLY IMAGINARY',14,height-14);ctx.globalAlpha=1;
+  }
+  function drawFish(f,slot,cols,rows){
+    if(f.caught)return;
+    const x=((slot%cols)+.5)*width/cols+Math.sin(frame*.008+f.phase)*5,y=(Math.floor(slot/cols)+.5)*height/rows+Math.sin(frame*.012+f.phase)*5;
+    const fontSize=clamp(width/42,12,17);
+    ctx.font=`700 ${fontSize}px system-ui`;
+    const bodyW=clamp(ctx.measureText(f.text).width+29,49,width/cols-29);
+    const bodyH=fontSize+19;
+    f.box={x:x-bodyW/2-12,y:y-bodyH/2-12,w:bodyW+24,h:bodyH+24};
+    ctx.save();ctx.translate(x,y);const facing=f.vx>=0?1:-1;ctx.scale(facing,1);
+    const tail=bodyW/2+8;
+    ctx.fillStyle=C.deep;ctx.beginPath();ctx.moveTo(-bodyW/2+5,0);ctx.lineTo(-tail-12,-bodyH*.55);ctx.lineTo(-tail-12,bodyH*.55);ctx.closePath();ctx.fill();
+    ctx.fillStyle=C.dark;ctx.strokeStyle=C.deep;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(0,0,bodyW/2,bodyH/2,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=C.light;ctx.beginPath();ctx.moveTo(0,-bodyH/2+1);ctx.lineTo(-8,-bodyH/2-8);ctx.lineTo(15,-bodyH/2+1);ctx.closePath();ctx.fill();
+    ctx.fillStyle=C.light;ctx.beginPath();ctx.arc(bodyW/2-11,-bodyH*.16,2.3,0,Math.PI*2);ctx.fill();
+    ctx.scale(facing,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=C.white;ctx.font=`700 ${fontSize}px system-ui`;ctx.fillText(f.text,0,1,bodyW-23);ctx.restore();
+  }
+  function draw(){if(!ctx)return;drawBackground();for(const f of fish)f.box=null;
+    const cols=width<560?2:3,rows=width<560?4:3;
+    visibleFish().forEach((f,i)=>drawFish(f,i,cols,rows));
+  }
+  function animate(now){const dt=clamp(now-last||16,0,35);last=now;frame+=dt/16.7;
+    
+    draw();if(!reduceMotion)requestAnimationFrame(animate);
+  }
+  function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+  function exportText(){download(new Blob([poemText()+'\n'],{type:'text/plain;charset=utf-8'}),'word-tide-found-poem.txt');}
+  function exportPng(){
+    const out=document.createElement('canvas');out.width=1200;out.height=1000;const g=out.getContext('2d');
+    g.fillStyle=C.black;g.fillRect(0,0,1200,1000);g.fillStyle=C.deep;g.font='bold 68px system-ui';g.fillText('WORD TIDE',64,104);
+    g.fillStyle=C.silver;g.font='23px system-ui';g.fillText('A poem caught from the open water',66,146);
+    g.drawImage(canvas,0,0,canvas.width,canvas.height,64,178,1072,470);
+    g.strokeStyle=C.deep;g.lineWidth=3;g.beginPath();g.moveTo(64,675);g.lineTo(1136,675);g.stroke();
+    g.fillStyle=C.white;g.font='28px Georgia, serif';let y=728;
+    const lines=poemText().split('\n');
+    for(const line of lines){let segment='';for(const word of line.split(' ')){if(g.measureText(segment+' '+word).width>1030&&segment){g.fillText(segment,70,y);y+=42;segment=word;}else segment+=(segment?' ':'')+word;}g.fillText(segment,70,y);y+=46;if(y>942)break;}
+    g.fillStyle=C.silver;g.font='18px system-ui';g.fillText('PUTER’S PLAYTIME · CC0 · MADE WITH WORD TIDE',70,977);
+    out.toBlob(blob=>{if(blob)download(blob,'word-tide-postcard.png');},'image/png');
+  }
+  canvas.addEventListener('pointerdown',ev=>{const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*width/r.width,y=(ev.clientY-r.top)*height/r.height;
+    for(let i=fish.length-1;i>=0;i--){const f=fish[i],b=f.box;if(!f.caught&&b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){catchWord(f.id);break;}}
+  });
+  $('release').addEventListener('click',()=>release());
+  $('sample').addEventListener('click',()=>{const old=$('sourceText').value;const options=verses.filter(v=>v!==old);$('sourceText').value=options[Math.floor(Math.random()*options.length)];release();});
+  $('shuffle').addEventListener('click',stir);
+  $('linebreak').addEventListener('click',()=>{if(poem.length&&poem[poem.length-1].kind!=='break'){poem.push({kind:'break'});render();persist();}});
+  $('undo').addEventListener('click',()=>{if(poem.length)removeToken(poem.length-1);});
+  $('clear').addEventListener('click',()=>{poem=[];for(const f of fish)f.caught=false;render();persist();});
+  $('png').addEventListener('click',exportPng);
+  $('txt').addEventListener('click',exportText);
+  window.addEventListener('resize',resize);
+  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&typeof saved.source==='string'){$('sourceText').value=saved.source;release(Array.isArray(saved.poem)?saved.poem:[]);}else release();}catch(_){release();}
+  resize();if(!reduceMotion)requestAnimationFrame(animate);
+})();
+
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@ import {
   analyzeEventsMetadataOnly,
   getSyntheticFixtureEvents,
 } from '../apps/nsite-directory/directory-core.mjs';
+import nsiteCore from '../apps/nsite-index/nsite-core.js';
 
 test('server resolveSafePath blocks traversal and hidden dotfiles', () => {
   const root = '/tmp/fake-root';
@@ -166,10 +167,158 @@ test('Nsite Directory computes canonical NIP-01 SHA-256 IDs and obeys PI-04 meta
   assert.equal(parsedRelays.invalidEntries.length, 2);
 });
 
+test('Nsite Index groups versions by cleaned title, fingerprint, source and pr labels', () => {
+  const site = (over = {}) => ({
+    key: 'k' + Math.random(), id: 'id' + Math.random(), pubkey: 'a'.repeat(64), title: 'Site', time: 100,
+    fp: '', source: '', ...over,
+  });
+  assert.deepEqual(nsiteCore.stripVersionSuffix('My Site pr-12'), { base: 'my site', hadVersion: true, stem: null, versionOnly: false });
+  assert.equal(nsiteCore.stripVersionSuffix('My Site v2').base, 'my site');
+  assert.equal(nsiteCore.stripVersionSuffix('2048').hadVersion, false);
+  assert.equal(nsiteCore.displayTitle('My Site pr-12'), 'My Site');
+  assert.equal(nsiteCore.isGenericTitle('home'), true);
+
+  const sites = [
+    site({ key: 'pr1', pubkey: 'p1', title: 'pr-846', time: 10 }),
+    site({ key: 'pr2', pubkey: 'p1', title: 'pr-847', time: 20 }),
+    site({ key: 'pr3', pubkey: 'p2', title: 'pr-900', time: 30 }),
+    site({ key: 't1', pubkey: 'p1', title: 'Money Bot', time: 5 }),
+    site({ key: 't2', pubkey: 'p3', title: 'money bot', time: 6 }),
+    site({ key: 'h1', pubkey: 'p1', title: 'Home', time: 7 }),
+    site({ key: 'h2', pubkey: 'p3', title: 'Home', time: 8 }),
+    site({ key: 'f1', pubkey: 'p4', title: 'Clone A', fp: 'f'.repeat(64), time: 9 }),
+    site({ key: 'f2', pubkey: 'p5', title: 'Clone B', fp: 'f'.repeat(64), time: 11 }),
+    site({ key: 's1', pubkey: 'p6', title: 'One', source: 'https://example.test/repo', time: 1 }),
+    site({ key: 's2', pubkey: 'p7', title: 'Two', source: 'https://example.test/repo/', time: 2 }),
+  ];
+  const { families } = nsiteCore.buildFamilies(sites);
+  const find = (title) => families.find((f) => f.title === title);
+  const prFamily = families.find((f) => f.id === 'pr:p1');
+  assert.equal(prFamily.title, 'pr-###');
+  assert.equal(prFamily.count, 2, 'only the same author pr versions merge');
+  assert.equal(prFamily.versions[0].key, 'pr2');
+  assert.equal(families.find((f) => f.id === 'pr:p2').count, 1);
+  assert.equal(families.filter((f) => f.base === 'money bot').length, 1, 'same cleaned title merges across makers');
+  assert.equal(families.find((f) => f.base === 'money bot').count, 2);
+  assert.equal(families.filter((f) => f.versions.some((v) => v.key === 'h1')).length, 1);
+  assert.equal(families.find((f) => f.versions.some((v) => v.key === 'h1')).count, 1, 'generic Home titles stay apart');
+  assert.equal(families.find((f) => f.versions.some((v) => v.key === 'f1')).count, 2, 'same fingerprint merges');
+  assert.equal(families.find((f) => f.versions.some((v) => v.key === 's1')).count, 2, 'same source merges');
+});
+
+test('Nsite Index keeps the relay list in one place', () => {
+  assert.equal(nsiteCore.RELAYS.sites, 'wss://relay.nsite.lol');
+  assert.equal(nsiteCore.RELAYS.notesWrite[0], 'wss://relay.ditto.pub');
+  assert.equal(nsiteCore.RELAYS.notesWrite[1], 'wss://nos.lol');
+  assert.deepEqual(nsiteCore.RELAYS.notesRead, nsiteCore.RELAYS.notesWrite);
+  for (const url of [nsiteCore.RELAYS.sites, ...nsiteCore.RELAYS.notesRead]) assert.match(url, /^wss:\/\//);
+});
+
+test('Nsite Index volunteer note templates validate and pick the majority description', () => {
+  const site = { key: 'a'.repeat(64) + ':demo', d: 'demo', fp: 'f'.repeat(64) };
+  const event = { id: '1'.repeat(64), kind: 35128, pubkey: 'a'.repeat(64) };
+  const page = nsiteCore.extractDescription('<html><head><title>T</title><meta name="description" content="A page made for testing the note builder."><script>var x=1;</script></head><body><h1>Heading</h1></body></html>');
+  assert.equal(page.descriptionSource, 'meta-description');
+  const tpl = nsiteCore.buildNoteTemplate({ site, event, page, bytes: 321, ms: 9, createdAt: 50 });
+  assert.equal(tpl.kind, 30078);
+  assert.ok(tpl.tags.some((t) => t[0] === 'k' && t[1] === 'nsite-note'));
+  const note = nsiteCore.parseNoteEvent({ ...tpl, id: '2'.repeat(64), pubkey: 'c'.repeat(64) });
+  assert.ok(note);
+  assert.equal(note.key, site.key);
+  assert.equal(note.description, 'A page made for testing the note builder.');
+  assert.equal(note.bytes, 321);
+  assert.equal(note.mark, 'written by a volunteer');
+  assert.equal(nsiteCore.parseNoteEvent({ ...tpl, id: '2'.repeat(64), pubkey: 'c'.repeat(64), tags: tpl.tags.map((t) => t[0] === 'x' ? ['x', '0'.repeat(64)] : t) }), null, 'wrong fingerprint tag is rejected');
+  assert.equal(nsiteCore.parseNoteEvent({ ...tpl, id: '2'.repeat(64), pubkey: 'c'.repeat(64), kind: 1 }), null, 'wrong kind is rejected');
+
+  const first = { ...note, pubkey: 'c'.repeat(64), created_at: 10, description: 'First description.' };
+  const second = { ...note, pubkey: 'd'.repeat(64), created_at: 20, description: 'Second description.' };
+  const third = { ...note, pubkey: 'e'.repeat(64), created_at: 30, description: 'First description.' };
+  const sum = nsiteCore.summarizeNotes([first, second, third]);
+  assert.equal(sum.signers, 3);
+  assert.equal(sum.description, 'First description.', 'majority description wins');
+});
+
+test('Nsite Index screenshot hash is a guarded fourth family rule', () => {
+  const site = (over = {}) => ({
+    key: 'k' + Math.random(), id: 'id' + Math.random(), pubkey: 'a'.repeat(64), title: 'Site', time: 100,
+    fp: '', source: '', ...over,
+  });
+  const shot = 'e'.repeat(64);
+  const sites = [
+    site({ key: 'a1', pubkey: 'p1', title: 'Cat Photos', shot, time: 30 }),
+    site({ key: 'a2', pubkey: 'p2', title: 'Cat Photos v2', shot, time: 20 }),
+    site({ key: 'b1', pubkey: 'p3', title: 'Dog Photos', shot, time: 25 }),
+    site({ key: 'h1', pubkey: 'p4', title: 'Home', shot, time: 22 }),
+    site({ key: 'h2', pubkey: 'p5', title: 'Home', shot, time: 21 }),
+    site({ key: 'f1', pubkey: 'p6', title: 'One', fp: 'f'.repeat(64), shot, time: 12 }),
+    site({ key: 'f2', pubkey: 'p7', title: 'Two', fp: 'f'.repeat(64), shot, time: 11 }),
+    site({ key: 'n1', pubkey: 'p8', title: 'No picture', time: 10 }),
+  ];
+  const { families } = nsiteCore.buildFamilies(sites);
+  const famOf = (key) => families.find((f) => f.versions.some((v) => v.key === key));
+  assert.equal(famOf('a1'), famOf('a2'), 'same cleaned title and same picture merge');
+  assert.notEqual(famOf('a1'), famOf('b1'), 'a shared picture alone never merges unrelated titles');
+  assert.notEqual(famOf('h1'), famOf('h2'), 'a shared picture never merges generic titles');
+  assert.equal(famOf('f1'), famOf('f2'), 'same fingerprint with the same picture merges');
+  assert.equal(famOf('n1').count, 1, 'versions without a picture are untouched');
+});
+
+test('Nsite Index row descriptions prefer the site, then volunteer, then crawler', () => {
+  const site = { key: 'k'.repeat(64) + ':demo', d: 'demo', fp: 'f'.repeat(64), title: 'Demo' };
+  const event = { id: '1'.repeat(64), kind: 35128, pubkey: 'a'.repeat(64) };
+  const page = { title: 'Demo page', description: 'Volunteer words from the page metadata.', descriptionSource: 'meta-description' };
+  const volTpl = nsiteCore.buildNoteTemplate({ site, event, page, bytes: 200, ms: 5, createdAt: 50 });
+  const vol = nsiteCore.parseNoteEvent({ ...volTpl, id: '2'.repeat(64), pubkey: 'c'.repeat(64) });
+  assert.equal(vol.by, 'volunteer');
+  assert.equal(vol.label, 'by a volunteer');
+
+  const shot = { url: 'https://blossom.ditto.pub/' + 'b'.repeat(64), sha256: 'b'.repeat(64), w: 390, h: 844, bytes: 1234, mime: 'image/jpeg' };
+  const crawlPage = { title: 'Demo page', description: 'Crawler words from the rendered page.', descriptionSource: 'meta-description' };
+  const crawlTpl = nsiteCore.buildCrawlerTemplate({
+    site, event, page: crawlPage, screenshot: shot, loadOk: true, loadStatus: 'loaded',
+    filesRead: ['/index.html'], bytes: 200, ms: 900, createdAt: 60,
+  });
+  assert.ok(crawlTpl.tags.some((t) => t[0] === 'k' && t[1] === 'nsite-note'));
+  assert.ok(crawlTpl.tags.some((t) => t[0] === 'runtime' && t[1] === 'pretend-index-crawler/1'));
+  const craw = nsiteCore.parseNoteEvent({ ...crawlTpl, id: '3'.repeat(64), pubkey: 'd'.repeat(64) });
+  assert.equal(craw.by, 'crawler');
+  assert.equal(craw.mark, 'observation by the index crawler');
+  assert.equal(craw.label, 'by the index crawler');
+  assert.equal(craw.screenshot.sha256, shot.sha256);
+  assert.equal(craw.load.ok, true);
+  assert.equal(craw.load.filesRead[0], '/index.html');
+
+  // A picture-only crawler record is valid; a volunteer record without a description is not.
+  const noDesc = nsiteCore.buildCrawlerTemplate({ site, event, page: {}, screenshot: shot, loadOk: true, bytes: 0, ms: 1, createdAt: 61 });
+  assert.ok(nsiteCore.parseNoteEvent({ ...noDesc, id: '4'.repeat(64), pubkey: 'd'.repeat(64) }));
+  assert.equal(nsiteCore.parseNoteEvent({ ...volTpl, id: '5'.repeat(64), pubkey: 'c'.repeat(64), content: JSON.stringify({ ...JSON.parse(volTpl.content), description: '' }) }), null);
+
+  // Volunteer and crawler summaries stay apart.
+  assert.equal(nsiteCore.summarizeNotes([craw]), null, 'crawler records are not volunteer notes');
+  assert.equal(nsiteCore.summarizeNotes([vol, craw]).description, 'Volunteer words from the page metadata.');
+  assert.equal(nsiteCore.summarizeCrawler([vol, craw]).description, 'Crawler words from the rendered page.');
+
+  // Row choice: own description first, then volunteer, then crawler.
+  assert.deepEqual(nsiteCore.pickRowDescription({ ...site, description: 'Own words.' }, [vol, craw]), { text: 'Own words.', by: '', label: '' });
+  assert.deepEqual(nsiteCore.pickRowDescription({ ...site, description: '' }, [vol, craw]), { text: 'Volunteer words from the page metadata.', by: 'volunteer', label: 'by a volunteer' });
+  assert.deepEqual(nsiteCore.pickRowDescription({ ...site, description: '' }, [craw]), { text: 'Crawler words from the rendered page.', by: 'crawler', label: 'by the index crawler' });
+  assert.equal(nsiteCore.pickRowDescription({ ...site, description: 'Demo' }, []).text, '', 'a description equal to the title is not repeated');
+
+  const family = { title: 'Demo', versions: [site] };
+  assert.equal(nsiteCore.pickFamilyDescription(family, (k) => (k === site.key ? [craw] : [])).by, 'crawler');
+});
+
+test('Nsite Index upload authorization template is a kind 24242 upload tag', () => {
+  const tpl = nsiteCore.buildUploadAuthTemplate({ sha256: 'A'.repeat(64), createdAt: 1000, ttl: 300 });
+  assert.equal(tpl.kind, 24242);
+  assert.deepEqual(tpl.tags, [['t', 'upload'], ['x', 'a'.repeat(64)], ['expiration', '1300']]);
+});
+
 const PALETTE = new Set(['#000000','#FF1493','#FFB6D9','#FFFFFF','#B8B8B8','#111111','#1A1A1A','#C0C0C0','#5E5E5E','#9A0957','#5B0633','#CD0D72']);
 
 test('new portal and standalone app UI chrome uses approved BreBre Colors v0 tokens', () => {
-  for (const relative of ['index.html','apps/pocket-reader/skin.css','apps/pocket-notes/skin.css','apps/nsite-directory/skin.css','templates/mini-app/skin.css']) {
+  for (const relative of ['index.html','about.html','verification.html','apps/pocket-reader/skin.css','apps/pocket-notes/skin.css','apps/nsite-directory/skin.css','templates/mini-app/skin.css']) {
     const text = readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
     for (const match of text.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
       assert.ok(PALETTE.has(match[0].toUpperCase()), `${relative}: forbidden color ${match[0]}`);

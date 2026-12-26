@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>The Button Garden — Puter's Playtime</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <a href="../../index.html" aria-label="Back to the Pretend Internet directory" style="display:inline-flex;align-items:center;min-height:48px;padding:0 4px;margin:0 0 6px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← Directory</a>
+  <header>
+    <p class="eyebrow">A very small experiment in gardening</p>
+    <h1>The Button Garden<span class="spark" aria-hidden="true">✳</span></h1>
+    <p class="premise">Someone left a packet of buttons marked <em>SEEDS</em>. It seemed impolite not to plant them.</p>
+  </header>
+  <main class="layout">
+    <section class="workbench" aria-labelledby="tin-title">
+      <h2 id="tin-title">The seed tin</h2>
+      <p class="hint">Choose a button, tap an empty patch, then turn the little key three times. Neighboring colors sometimes make unexpected flowers.</p>
+      <div class="seed-list" role="group" aria-label="Choose a seed">
+        <button class="seed selected" type="button" data-seed="silver" aria-pressed="true"><span class="seed-dot silver" aria-hidden="true"></span>Silver</button>
+        <button class="seed" type="button" data-seed="pink" aria-pressed="false"><span class="seed-dot pink" aria-hidden="true"></span>Pink</button>
+        <button class="seed" type="button" data-seed="pearl" aria-pressed="false"><span class="seed-dot pearl" aria-hidden="true"></span>Pearl</button>
+      </div>
+      <button id="turn" class="primary" type="button">↻ Turn the key</button>
+      <div class="row-actions">
+        <button id="undo" type="button">Undo seed</button>
+        <button id="postcard" type="button">Save postcard</button>
+      </div>
+      <div class="stats" aria-label="Garden statistics"><span>Day <strong id="day">0</strong></span><span>Picked <strong id="picked">0</strong></span></div>
+      <p id="message" class="message" role="status" aria-live="polite">The soil is waiting. It has all afternoon.</p>
+      <button id="clear" class="reset" type="button">Start a new garden</button>
+    </section>
+    <section class="garden-area" aria-labelledby="garden-title">
+      <div class="garden-heading"><h2 id="garden-title">Twenty-five tiny patches</h2><span class="garden-count" id="growing">0 growing</span></div>
+      <div id="garden" class="garden" aria-label="Five by five button garden"></div>
+      <p class="under-garden">Tap a blooming flower to pick it. Your discoveries stay in the field guide below.</p>
+      <section class="field-guide" aria-labelledby="guide-title">
+        <div class="garden-heading"><h2 id="guide-title">Field guide</h2><span id="progress" class="garden-count">0 / 7 discovered</span></div>
+        <ul id="collection" class="collection"></ul>
+      </section>
+    </section>
+  </main>
+  <footer>Made for curiosity, not agriculture. Offline • No account • No network requests</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pretend Internet icon">
+  <rect width="512" height="512" rx="108" fill="#000000"/>
+  <path d="M256 74 L404 196 L404 408 Q404 430 382 430 L130 430 Q108 430 108 408 L108 196 Z" fill="none" stroke="#ffffff" stroke-width="22" stroke-linejoin="round"/>
+  <rect x="186" y="228" width="140" height="120" rx="10" fill="#ff1493"/>
+  <path d="M256 232 L256 344" stroke="#000000" stroke-width="14" stroke-linecap="round"/>
+  <path d="M208 264 L236 264 M208 292 L236 292 M276 264 L304 264 M276 292 L304 292" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="352" cy="126" r="18" fill="#ff1493"/>
+</svg>

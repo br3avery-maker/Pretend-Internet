@@ -1,0 +1,42 @@
+{
+  "artifact": "Lost Dollz Lab",
+  "timestamp_utc": "2026-10-13T16:45:42.130623+00:00",
+  "source": {
+    "library_file_id": "libfile_a32525ee1a448191946627066504de1c",
+    "name": "Chaos Circuit Dollz face and ear atlas.png",
+    "sha256": "59f806860e91b9d1a4d6a53e321066056f2b144c2b0d324f0c50a186ad97d0b5"
+  },
+  "interest_context": {
+    "library_file_id": "libfile_664568e64f288191866b7780af6e495a",
+    "name": "dollz-spec.json",
+    "role": "reference only, not implemented"
+  },
+  "derived": {
+    "file": "derived/sprite-cells.png",
+    "sha256": "33297872b1e8d6d6c9db6ee32708b58d9103e9333be125a53e3a7736c2b3e237",
+    "cell_count": 105
+  },
+  "verification": {
+    "status": "PASS with limited host constraints",
+    "surface": "Chromium 1280px desktop and 390px mobile, Playwright set_content",
+    "actions": [
+      "Loaded 5 ear styles and 10 facial expressions",
+      "Initial 5 frames displayed",
+      "Selected new expression and added sixth frame",
+      "Paused animation",
+      "Exported transparent 540x480 PNG and reopened with Pillow",
+      "Exported six-frame 180x160 animated GIF and decoded every frame with Pillow",
+      "Exported JSON recipe and reopened with file input",
+      "Rejected invalid JSON recipe without corrupting current state",
+      "Randomized eight-frame loop",
+      "Rendered and screenshot desktop and mobile"
+    ],
+    "errors": [],
+    "untested": [
+      "Direct file:// launch in Android browser",
+      "localStorage persistence across full navigational reload in Android browser"
+    ]
+  },
+  "entry_point": "Lost-Dollz-Lab.html",
+  "source_art_license": "user Library artifact, no new redistribution license asserted"
+}
