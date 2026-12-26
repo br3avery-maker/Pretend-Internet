@@ -1,0 +1,9 @@
+Nsite crawler report
+event: push
+ref: freebuff/nsite-crawler
+sha: 9c5281aeb13f73da9274076435e01f822ae235f4
+run: https://github.com/br3avery-maker/Pretend-Internet/actions/runs/51890511145
+dry_run: true max_sites: 2 time_cap_minutes: 8 byte_cap_kb: 256
+REACHED {"site":"12eb1a1651da2c65bf30bad9f0564bc9f3d4b200edc06d3c4cb3d8a5eda54a21:jk","fp":"b43c844a709a47b98b1c3447db5c3c57ddd78e2274c91f5cbe403c9dcbad2edf","title":"Untitled","eventId":"9a1eee6183f5025895563f76d03e23051fe56fa0743e7e84158e68af6db2e7eb","status":"reached","loadOk":true,"loadStatus":"loaded","loadError":"","files":5,"bytes":130097,"ms":2102,"blocked":1,"screenshot":{"sha256":"f2734ff5008f127570ef6c3d63486e9176f45ddd2ef73959dea13a1a9c8c4caa","w":390,"h":844,"bytes":6774,"mime":"image/jpeg"},"description":"즉흥 연기"}
+REACHED {"site":"39feb678da53fcfccfdd58565cfc87a62f6cecc40520326610e1d0cf8d67e7db:pr-898","fp":"e08ecee2a8c9071189018e58c2521e20c62bb2656f3753fc779d47dde8412037","title":"Untitled","eventId":"0efcc9622e7f2cb757b9a8e43fe741d0f0310b3f79a9c283da821d1bd6f4fd54","status":"reached","loadOk":true,"loadStatus":"loaded","loadError":"","files":2,"bytes":218,"ms":623,"blocked":0,"screenshot":{"sha256":"5d3f1071f766a58d8401bb1e2f8fe64bc28ad2bbd9d826dd3521ad3ad80c1ce9","w":390,"h":844,"bytes":7046,"mime":"image/jpeg"},"description":"This preview was removed when https://github.com/stufftr-org/kit/pull/898 was closed."}
+SUMMARY {"dryRun":true,"picked":2,"reached":2,"failed":0,"cappedBy":null,"ms":9778,"catalog":{"manifests":5000,"invalid":0,"usable":4610,"queueEligible":100,"picked":2,"waiting":2},"note":"dry run: nothing uploaded, signed, published or committed"}
