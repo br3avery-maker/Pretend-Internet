@@ -675,6 +675,8 @@
     var list = Array.isArray(sites) ? sites.filter(Boolean) : [];
     var lookup = typeof noteLookup === 'function' ? noteLookup : function (k) { return (noteLookup && noteLookup[k]) || []; };
     var isDownloaded = typeof opts.isDownloaded === 'function' ? opts.isDownloaded : function () { return false; };
+    var isFavorite = typeof opts.isFavorite === 'function' ? opts.isFavorite : function () { return false; };
+    var onlyFavorites = opts.onlyFavorites === true;
     var built = buildFamilies(list);
     function notesOf(key) {
       var ns = lookup(key);
@@ -703,12 +705,16 @@
         downloaded: Boolean(isDownloaded(v))
       };
     }
-    var records = list.slice().sort(function (a, b) {
+    var chosenFamilies = built.families.filter(function (f) { return !onlyFavorites || isFavorite(f.id); });
+    var familyKeys = {};
+    chosenFamilies.forEach(function (f) { f.versions.forEach(function (v) { familyKeys[v.key] = true; }); });
+    var chosenSites = onlyFavorites ? list.filter(function (v) { return familyKeys[v.key]; }) : list;
+    var records = chosenSites.slice().sort(function (a, b) {
       return (Number(b.time) - Number(a.time)) || String(a.title).localeCompare(String(b.title)) || String(a.key).localeCompare(String(b.key));
     }).map(recordOut);
     var byKey = {};
     records.forEach(function (rec) { byKey[rec.key] = rec; });
-    var families = built.families.map(function (f) {
+    var families = chosenFamilies.map(function (f) {
       var rd = pickFamilyDescription(f, lookup);
       var all = [];
       f.versions.forEach(function (v) { all = all.concat(notesOf(v.key)); });
@@ -738,8 +744,9 @@
     });
     return {
       schema: EXPORT_SCHEMA,
+      scope: onlyFavorites ? 'favorites' : 'all',
       exportedAt: opts.exportedAt || new Date().toISOString(),
-      notice: 'Whole index held by the page at export time. Search and filters do not limit this export.',
+      notice: onlyFavorites ? 'Starred families and sites held by the page at export time.' : 'Whole index held by the page at export time. Search and filters do not limit this export.',
       counts: {
         records: records.length,
         families: families.length,

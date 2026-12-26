@@ -383,6 +383,45 @@ test('Nsite Index missing descriptions and whole-index export cover every record
   assert.equal(JSON.parse(JSON.stringify(out)).counts.records, 3, 'export is valid JSON');
 });
 
+test('Nsite Index favorites export keeps only starred families and sites', () => {
+  const site = (over = {}) => ({
+    key: 'k' + Math.random(), id: 'id' + Math.random(), pubkey: 'a'.repeat(64), title: 'Site', time: 100,
+    fp: '', source: '', description: '', npub: 'npub1test', d: '', ...over,
+  });
+  const twin1 = site({ key: 't1', id: '1'.repeat(64), title: 'Twin v1', time: 10, npub: 'npub1twin', description: 'Twin words.' });
+  const twin2 = site({ key: 't2', id: '2'.repeat(64), title: 'Twin v2', time: 20, npub: 'npub1twin', description: 'Twin words again.' });
+  const solo = site({ key: 's1', id: '3'.repeat(64), title: 'Solo', time: 30, npub: 'npub1solo' });
+  const other = site({ key: 'o1', id: '4'.repeat(64), title: 'Other', time: 40, npub: 'npub1other' });
+  const sites = [twin1, twin2, solo, other];
+  const all = nsiteCore.buildExport(sites, () => [], { exportedAt: '2026-12-26T00:00:00.000Z' });
+  assert.equal(all.scope, 'all');
+  assert.deepEqual([all.counts.records, all.counts.families], [4, 3]);
+  const twinFam = all.families.find((f) => f.name === 'Twin');
+  assert.equal(twinFam.versionCount, 2);
+  const soloFam = all.families.find((f) => f.name === 'Solo');
+
+  const favIds = [twinFam.id, soloFam.id];
+  const fav = nsiteCore.buildExport(sites, () => [], {
+    exportedAt: '2026-12-26T00:00:00.000Z', onlyFavorites: true, isFavorite: (id) => favIds.includes(id),
+  });
+  assert.equal(fav.scope, 'favorites');
+  assert.match(fav.notice, /Starred families/);
+  assert.deepEqual([fav.counts.records, fav.counts.families], [3, 2]);
+  assert.deepEqual(fav.records.map((r) => r.name), ['Solo', 'Twin v2', 'Twin v1']);
+  const favTwin = fav.families.find((f) => f.name === 'Twin');
+  assert.deepEqual(favTwin.versions.map((v) => v.name), ['Twin v2', 'Twin v1'], 'a starred family exports all its versions');
+  assert.equal(favTwin.versionCount, 2);
+  assert.equal(fav.records.some((r) => r.name === 'Other'), false, 'unstarred sites are left out');
+  assert.deepEqual(Object.keys(fav.records[0]).sort(), Object.keys(all.records[0]).sort(), 'same record fields as the whole-index export');
+  assert.deepEqual(Object.keys(favTwin).sort(), Object.keys(twinFam).sort(), 'same family fields as the whole-index export');
+  const csv = nsiteCore.exportToCsv(fav).trim().split('\r\n');
+  assert.equal(csv.length, 4, 'CSV header plus one row per favorite version');
+  assert.equal(csv.some((l) => l.includes('Other')), false);
+
+  const none = nsiteCore.buildExport(sites, () => [], { onlyFavorites: true, isFavorite: () => false });
+  assert.deepEqual([none.counts.records, none.counts.families, none.records.length, none.families.length], [0, 0, 0, 0]);
+});
+
 test('Nsite Index upload authorization template is a kind 24242 upload tag', () => {
   const tpl = nsiteCore.buildUploadAuthTemplate({ sha256: 'A'.repeat(64), createdAt: 1000, ttl: 300 });
   assert.equal(tpl.kind, 24242);
