@@ -1,6 +1,66 @@
 {
   "schema": "pretend-nsite-crawler.v1",
-  "updatedAt": null,
-  "lastRun": null,
-  "sites": {}
+  "updatedAt": "2026-12-26T03:31:07.467Z",
+  "lastRun": {
+    "at": "2026-12-26T03:31:03.469Z",
+    "dryRun": false,
+    "reached": 3,
+    "failed": 1,
+    "cappedBy": null,
+    "ms": 19759
+  },
+  "sites": {
+    "12eb1a1651da2c65bf30bad9f0564bc9f3d4b200edc06d3c4cb3d8a5eda54a21:jk|b43c844a709a47b98b1c3447db5c3c57ddd78e2274c91f5cbe403c9dcbad2edf": {
+      "key": "12eb1a1651da2c65bf30bad9f0564bc9f3d4b200edc06d3c4cb3d8a5eda54a21:jk",
+      "fp": "b43c844a709a47b98b1c3447db5c3c57ddd78e2274c91f5cbe403c9dcbad2edf",
+      "title": "Untitled",
+      "at": "2026-12-26T03:30:54.461Z",
+      "status": "published",
+      "reason": "",
+      "loadOk": true,
+      "screenshot": "f2734ff5008f127570ef6c3d63486e9176f45ddd2ef73959dea13a1a9c8c4caa",
+      "recordId": "353b3963e4d5ac7750c21bfba1c37a64e13b70f92505972e3dfde1d1797b8f0e",
+      "eventId": "9a1eee6183f5025895563f76d03e23051fe56fa0743e7e84158e68af6db2e7eb",
+      "publishedAt": "2026-12-26T03:31:06.164Z"
+    },
+    "39feb678da53fcfccfdd58565cfc87a62f6cecc40520326610e1d0cf8d67e7db:pr-898|e08ecee2a8c9071189018e58c2521e20c62bb2656f3753fc779d47dde8412037": {
+      "key": "39feb678da53fcfccfdd58565cfc87a62f6cecc40520326610e1d0cf8d67e7db:pr-898",
+      "fp": "e08ecee2a8c9071189018e58c2521e20c62bb2656f3753fc779d47dde8412037",
+      "title": "Untitled",
+      "at": "2026-12-26T03:30:55.212Z",
+      "status": "published",
+      "reason": "",
+      "loadOk": true,
+      "screenshot": "5d3f1071f766a58d8401bb1e2f8fe64bc28ad2bbd9d826dd3521ad3ad80c1ce9",
+      "recordId": "13e734eca70ac2ff721d1c8531eb6181ad43334f7be69de02f13d4b32279066b",
+      "eventId": "0efcc9622e7f2cb757b9a8e43fe741d0f0310b3f79a9c283da821d1bd6f4fd54",
+      "publishedAt": "2026-12-26T03:31:04.931Z"
+    },
+    "5cb8926e9443580638187403cf6e0696cb23be84f670040e1d46f4b52b3cf90c:gigs|a863904826c75e1d55673df9e97c8954c04cee53ffb3881709e8f727876c5b54": {
+      "key": "5cb8926e9443580638187403cf6e0696cb23be84f670040e1d46f4b52b3cf90c:gigs",
+      "fp": "a863904826c75e1d55673df9e97c8954c04cee53ffb3881709e8f727876c5b54",
+      "title": "Untitled",
+      "at": "2026-12-26T03:31:02.449Z",
+      "status": "failed",
+      "reason": "file is 26.1 KB, over the remaining 3.7 KB cap",
+      "loadOk": false,
+      "screenshot": "",
+      "recordId": "",
+      "eventId": "274c876fb62d5bd68cc84bec7802efe0011ace753ad302d493e207913efd6d2e"
+    },
+    "39feb678da53fcfccfdd58565cfc87a62f6cecc40520326610e1d0cf8d67e7db:pr-897|ad60d1f8ae6bb659120b03f7bb6e5e35cdf9d0146a6954eb08283ea87a8aab8e": {
+      "key": "39feb678da53fcfccfdd58565cfc87a62f6cecc40520326610e1d0cf8d67e7db:pr-897",
+      "fp": "ad60d1f8ae6bb659120b03f7bb6e5e35cdf9d0146a6954eb08283ea87a8aab8e",
+      "title": "Untitled",
+      "at": "2026-12-26T03:31:03.455Z",
+      "status": "published",
+      "reason": "",
+      "loadOk": true,
+      "screenshot": "e522b5271286c30f8561f7a7b21e8417fabb6564c485de9aa7e535e59314aa2f",
+      "recordId": "b3bd60a3e6cf5979ad3fd7d4a9b2b7d870a44a3f6683a2597a5c1236c3fce574",
+      "eventId": "9ae635aa254a18b725e6f4ae9fb70878b68fd950632e4743c24b15b53f0f9b71",
+      "publishedAt": "2026-12-26T03:31:07.467Z"
+    }
+  },
+  "lastSignedAt": "2026-12-26T03:31:07.467Z"
 }
