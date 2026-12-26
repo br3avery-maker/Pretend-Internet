@@ -537,3 +537,28 @@ Final production URL `https://pretend-internet-s3lnuy.freebuff.site`; preview `h
 
 - Not tried on a real phone, other browsers or a screen reader; not tried with a downloaded Studio site in the Downloaded scope; not tried with the live relay notes loaded while exporting favorites (the cached snapshot was used). Favorited family ids for families that disappear from the loaded index stay in local storage and are ignored until that family returns.
 
+## 16. Nsite Index volunteer queue skips hidden sites (26 December 2026)
+
+### What changed
+
+- `apps/nsite-index/nsite-volunteer.js`: the Volunteer tab queue now skips sites hidden in this browser: a site hidden with `Hide` (`site key` in the site-hides slot) or hidden with `Hide family` (its family id in the family-hides slot). Quick Scan, Site Scan and Volunteer mode all take sites from this queue.
+- `apps/nsite-index/index.html`: `window.NsiteApp.hidden()` exposes the hidden site keys, hidden family ids and the site-key → family-id map built once per queue pass. The Volunteer pane note now reads “Sites you hid with Hide or Hide family are skipped.”
+- No relay, crawler, workflow or server change. Browser hides stay local; the scheduled GitHub Actions screenshot crawler has its own queue and does not see them.
+- Cache bumped to `pretend-internet-v15`. `scripts/check-frontend.sh` now also greps the dist for `App.hidden` and the new note.
+
+### Checks
+
+- `npm run build`, `npm run check`, `npm run palette` (0 violations), `npm run lint`, `npm test` (14 pass), `sh scripts/test_frontend_build.sh` pass.
+
+### Live preview checks (Chromium, 320 × 720)
+
+- Preview deploy `nsite-index-skip-hidden-indexing-preview-20261226a` at https://pretend-internet-s3lnuy-preview.freebuff.site/apps/nsite-index/. Service worker and caches cleared first; no page errors, no console errors, page and Volunteer pane overflow 0 at 320.
+- After ↻ Live loaded manifests, the Volunteer pane read “5,537 sites loaded · 1,583 with live file lists (1 without a listed Blossom server) · 242 waiting in the queue” while the list was still loading relay manifests; once loading finished the queue was 856 waiting (856 eligible sites by the queue rules).
+- **Hide family:** hid a queued single-version family (“APEX EPOCH · 弯心纪元 · EH.ZHOU24”) from its details dialog with “Hide family”. Queue went 856 → 855 waiting. Show → Hidden by me listed the row; “Show again” restored it and the queue went back to 856. Hiding the multi-version Sunnyvale family (`t:sunnyvale`, 4 versions after Live) and the single-site Ostrify (`t:ostrify`) did not change the queue because those sites already had volunteer notes and were not in the queue.
+- **Hide one site:** hid the queued site “swell-and-roll” with the plain “Hide” button. Queue went 856 → 855 waiting; Show → Hidden by me listed it; “Show again” restored the queue to 856. `localStorage.bittyFilters` kept both hide lists and the favorites slot as before.
+- Screenshot `docs/screenshots/nsite-index-volunteer-skip-hidden-preview-320.png` shows the Volunteer pane at 320 with the queue count and the new note. The queue was not scanned (no real volunteer note was posted) in this check.
+
+### Branch and deploy
+
+- Work is on branch `freebuff/nsite-crawler`; `main` stays at `91ba026`. No push to `main`, no pull request, no merge, no tag, no release. Production was not deployed.
+- Preview deploy: `nsite-index-skip-hidden-indexing-preview-20261226a` (deploy id `53b7c35e-1532-4d4f-a662-7fea076ef368`).
