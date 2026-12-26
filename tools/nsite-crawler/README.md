@@ -46,7 +46,9 @@ branch.
   once the workflow file is on the default branch. While the branch is not merged, pushing a
   change to `tools/nsite-crawler/run-request.json` on that branch runs the job once with those
   settings (bounded: at most 10 sites, 15 minutes, 1024 KB; dry run unless `dry_run` is false).
-  The job's own queue commit does not re-trigger the workflow.
+  Every run commits a compact `last-report.txt` (run URL, settings, reached/failed lines) to the
+  working branch; a real run also commits `queue.json`. The job's own commit uses the workflow
+  token, so it does not re-trigger the workflow.
 
 ## Setup in GitHub
 

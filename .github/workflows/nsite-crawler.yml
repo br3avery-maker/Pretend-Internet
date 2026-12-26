@@ -128,8 +128,23 @@ jobs:
         run: node sign.mjs --drafts out --queue queue.json | tee sign-report.txt
         working-directory: tools/nsite-crawler
 
-      - name: Commit queue state to the working branch (never main)
-        if: env.CRAWL_DRY_RUN != 'true'
+      - name: Write compact crawler report
+        if: always()
+        run: |
+          {
+            echo "Nsite crawler report"
+            echo "event: ${GITHUB_EVENT_NAME}"
+            echo "ref: ${GITHUB_REF_NAME}"
+            echo "sha: ${GITHUB_SHA}"
+            echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "dry_run: ${CRAWL_DRY_RUN:-unknown} max_sites: ${CRAWL_MAX_SITES:-?} time_cap_minutes: ${CRAWL_TIME_CAP_MINUTES:-?} byte_cap_kb: ${CRAWL_BYTE_CAP_KB:-?}"
+            if [ -f tools/nsite-crawler/crawl-report.txt ]; then grep -E '^(REACHED|FAILED|SUMMARY)' tools/nsite-crawler/crawl-report.txt || true; fi
+            if [ -f tools/nsite-crawler/sign-report.txt ]; then grep -E '^(PUBLISHED|FAILED|SUMMARY)' tools/nsite-crawler/sign-report.txt || true; fi
+          } > tools/nsite-crawler/last-report.txt
+          cat tools/nsite-crawler/last-report.txt
+        working-directory: tools/nsite-crawler
+
+      - name: Commit crawler report and queue state to the working branch (never main)
         run: |
           if [ "$CRAWLER_BRANCH" = "main" ]; then
             echo "Queue state is not committed on main. Set the repository variable NSITE_CRAWLER_BRANCH to the working branch." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -137,9 +152,11 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/nsite-crawler/queue.json
-          if git diff --cached --quiet; then echo "Queue state unchanged."; exit 0; fi
-          git commit -m "Update Nsite crawler queue state"
+          git add tools/nsite-crawler/last-report.txt
+          if [ "${CRAWL_DRY_RUN}" != "true" ]; then git add tools/nsite-crawler/queue.json; fi
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          if [ "${CRAWL_DRY_RUN}" = "true" ]; then msg="Record Nsite crawler dry-run report"; else msg="Update Nsite crawler queue state"; fi
+          git commit -m "$msg"
           git push origin "HEAD:$CRAWLER_BRANCH"
 
       - name: Run report
