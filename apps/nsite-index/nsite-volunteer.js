@@ -17,7 +17,7 @@
   var PREFS_KEY = 'nsiteVolPrefs';
   var KEY_STORE = 'nsiteVolKey';
   var IDLE_MS = 60000;
-  var DEFAULT_PREFS = { mode: false, idle: true, cap: 262144 };
+  var DEFAULT_PREFS = { mode: false, idle: true, cap: 262144, target: 'any' };
 
   var prefs = loadPrefs();
   var state = {
@@ -37,13 +37,14 @@
 
   function $(id) { return document.getElementById(id); }
   function loadPrefs() {
-    var p = { mode: DEFAULT_PREFS.mode, idle: DEFAULT_PREFS.idle, cap: DEFAULT_PREFS.cap };
+    var p = { mode: DEFAULT_PREFS.mode, idle: DEFAULT_PREFS.idle, cap: DEFAULT_PREFS.cap, target: DEFAULT_PREFS.target };
     try {
       var raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
       if (raw && typeof raw === 'object') {
         p.mode = raw.mode === true;
         p.idle = raw.idle !== false;
         p.cap = Number(raw.cap) || DEFAULT_PREFS.cap;
+        p.target = raw.target === 'none' ? 'none' : 'any';
       }
     } catch (e) {}
     if (![65536, 131072, 262144, 524288, 1048576, 2097152].includes(p.cap)) p.cap = DEFAULT_PREFS.cap;
@@ -128,6 +129,8 @@
       if (!ignoreFailed && state.failed[id]) return false;
       var ns = notes.get(s.key) || [];
       if (!cfg.siteKey && ns.some(function (n) { return n.target && n.target.fp === s.fp; })) return false;
+      // Target "none": same missing-description test as "Needs a description first".
+      if (prefs.target === 'none' && !(Core.siteNeedsDescription && Core.siteNeedsDescription(s, ns))) return false;
       return true;
     });
     // Newest first, with a stable tie-break. No central claim: tabs may overlap.
@@ -154,11 +157,14 @@
     if (seed) {
       seed.textContent = all.length.toLocaleString() + ' sites loaded · ' + withEvents.toLocaleString() + ' with live file lists' +
         (withEvents > withServers ? ' (' + (withEvents - withServers).toLocaleString() + ' without a listed Blossom server)' : '') +
-        ' · ' + q.toLocaleString() + ' waiting in the queue' + (state.busy ? ' · working…' : '');
+        ' · ' + q.toLocaleString() + ' waiting in the queue' +
+        (prefs.target === 'none' ? ' (only sites with no description yet)' : ' (any site off the queue)') +
+        (state.busy ? ' · working…' : '');
     }
     var st = $('volstats');
     if (st) {
-      st.textContent = 'Queue: ' + q + ' waiting · Scanned in this tab: ' + state.totalSites +
+      st.textContent = 'Queue: ' + q + ' waiting' + (prefs.target === 'none' ? ' · target: only sites with no description yet' : ' · target: any site off the queue') +
+        ' · Scanned in this tab: ' + state.totalSites +
         ' (' + bytesLabel(state.totalBytes) + ') · Volunteer notes loaded: ' + totalNotes();
     }
     var cost = $('volcost');
@@ -402,10 +408,17 @@
   }
 
   function syncControls() {
-    var mode = $('volmode'), idle = $('volidle'), cap = $('volcap');
+    var mode = $('volmode'), idle = $('volidle'), cap = $('volcap'), target = $('voltarget');
     if (mode) mode.checked = prefs.mode;
     if (idle) idle.checked = prefs.idle;
     if (cap) cap.value = String(prefs.cap);
+    if (target) target.value = prefs.target;
+  }
+  function targetChanged() {
+    prefs.target = $('voltarget').value === 'none' ? 'none' : 'any';
+    savePrefs();
+    updateStats();
+    if (prefs.mode && !state.busy) { state.lastActivity = Date.now(); schedule(100); }
   }
   function modeChanged() {
     prefs.mode = $('volmode').checked;
@@ -467,6 +480,8 @@
     $('volmode').addEventListener('change', modeChanged);
     $('volidle').addEventListener('change', idleChanged);
     $('volcap').addEventListener('change', capChanged);
+    if ($('voltarget')) $('voltarget').addEventListener('change', targetChanged);
+    window.NsiteVolRefresh = updateStats;
     ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evt) {
       window.addEventListener(evt, activity, { passive: true });
     });

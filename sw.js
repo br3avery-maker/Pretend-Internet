@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pretend-internet-v16';
+const CACHE_NAME = 'pretend-internet-v17';
 
 const PRECACHE = [
   './',

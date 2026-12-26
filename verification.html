@@ -193,6 +193,11 @@
           <td>In Nsite Index, a row whose newest index crawler record is not a normal good read shows a small tag with an emoji and a plain word (📵 Could not load, ⛔ Too big, 📄 No usable text, 🚫 Removed), and the same tag is in the version view and the details dialog. Crawler screenshots now show as row thumbnails and in the version view and details dialog, including for a site whose manifest changed after the crawl. The export carries the status and reason. A filter can show only failed crawler reads; it is off by default. Checked in Chromium at 390 and 320 pixels wide on the preview; the too-big and empty tags were checked with built test records only.</td>
         </tr>
         <tr>
+          <td>Nsite Index saved live load and description target</td>
+          <td><span class="pill pass">WORKS</span></td>
+          <td>In Nsite Index, a live load (↻ Live) is kept in the browser, so a refresh shows the same families, versions, crawler thumbnails, status tags and volunteer note counts at once, marked “Live (saved)” with the fetch time; ↻ Live replaces it. If the browser store is blocked, the page falls back to the cached snapshot with no error. The Volunteer tab has a saved queue target: any site off the queue, or only sites with no description yet, which skips sites that already have a site, volunteer or crawler description; the waiting count follows the target. Checked in Chromium at 390 and 320 pixels wide on the preview.</td>
+        </tr>
+        <tr>
           <td>Nsite Index hidden sites</td>
           <td><span class="pill pass">WORKS</span></td>
           <td>In Nsite Index, a site you hide or a family you hide is skipped by the Volunteer tab queue. Quick Scan and Site Scan do not index it. The queue count drops while it is hidden and comes back after “Show again”. This works in your browser only; the scheduled crawler on GitHub does not see your hidden list.</td>

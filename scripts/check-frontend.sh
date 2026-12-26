@@ -120,6 +120,11 @@ grep -Fq 'id=failed' dist/apps/nsite-index/index.html
 grep -Fq 'statustag' dist/apps/nsite-index/index.html
 grep -Fq 'crawlerStatus' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'isCrawlerProblem' dist/apps/nsite-index/nsite-core.js
+grep -Fq 'id=voltarget' dist/apps/nsite-index/index.html
+grep -Fq 'Only sites with no description yet' dist/apps/nsite-index/index.html
+grep -Fq 'siteNeedsDescription' dist/apps/nsite-index/nsite-volunteer.js
+grep -Fq 'NsIndexLive01' dist/apps/nsite-index/index.html
+grep -Fq 'Live (saved)' dist/apps/nsite-index/index.html
 grep -Fq 'id="help"' dist/templates/mini-app/index.html
 grep -Fq '[data-skin="daylight"]' dist/templates/mini-app/skin.css
 grep -Fq '"status": "wip"' dist/templates/mini-app/app.json

@@ -590,3 +590,33 @@ Final production URL `https://pretend-internet-s3lnuy.freebuff.site`; preview `h
 
 - Work is on branch `freebuff/nsite-crawler`; `main` stays at `91ba026`. No push to `main`, no pull request, no merge, no tag, no release. Production was not deployed; the crawler, relays and workflow were not changed.
 - Preview deploy: `nsite-index-crawler-status-preview-20261226a` (deploy id `e83efd06-7806-4a20-b7c8-d309671ff015`).
+
+## 18. Nsite Index volunteer description target and saved live load (26 December 2026)
+
+### What changed
+
+- `apps/nsite-index/index.html` (Volunteer pane): new “Queue target” select with “Any site off the queue” (default) and “Only sites with no description yet”. The choice is saved in the existing `nsiteVolPrefs` localStorage entry as `target` (old saved entries load as `any`). The seed check and queue line show the waiting count for the chosen target, and Quick Scan, Site Scan and Volunteer mode all read the same queue.
+- `apps/nsite-index/nsite-volunteer.js`: `queue()` keeps the hidden-sites skip and, when the target is `none`, keeps only sites where `NsiteCore.siteNeedsDescription(site, notes)` is true — the same test as the “Needs a description first” sort (no site-declared description, no volunteer note, no crawler description). Sites described by the site itself, a volunteer note or the crawler are skipped.
+- `apps/nsite-index/index.html` live store: after a ↻ Live load finishes, the page writes one record (`live`/`last`) to IndexedDB `NsIndexLive01` with the fetched time, all site records, the live manifest events used by the Volunteer tab and the parsed notes. It is replaced on each Live load and after a new volunteer note. The old per-site writes to the Studio IndexedDB (`site:<key>`) were removed and cleaned up. On the next page load the record is restored before the cached snapshot renders: the connection reads “Live (saved) · fetched <day, time>”, and the same families, versions, crawler thumbnails, status tags and volunteer note counts appear, with the Volunteer queue count restored. If IndexedDB is missing or fails, the page silently stays on the cached snapshot with no page error.
+- `apps/nsite-index/index.html` CSS: `#brief` now wraps, so the longer “Live (saved)” label fits at 320 px without sideways scroll.
+- `sw.js` cache bumped to `pretend-internet-v17`. `scripts/check-frontend.sh` now also greps the dist for `id=voltarget`, “Only sites with no description yet”, `siteNeedsDescription` in `nsite-volunteer.js`, `NsIndexLive01` and `Live (saved)`. No relay, crawler, workflow or server change.
+
+### Checks
+
+- `npm run build`, `npm run check`, `npm run palette` (0 violations), `npm run lint`, `npm test` (15 pass), `sh scripts/test_frontend_build.sh` pass.
+
+### Live preview checks (Chromium, 390 × 844 and 320 × 720)
+
+- Preview deploy `nsite-index-live-saved-target-preview-20261226a` at https://pretend-internet-s3lnuy-preview.freebuff.site/apps/nsite-index/. Service worker, caches, IndexedDB and localStorage cleared first; no page or console errors at 390 or 320.
+- **Live and refresh:** before ↻ Live the page read “Cached · 717 families · 1,084 versions”. After ↻ Live it read “Live · 5000 · 801 families · 1,273 versions”, with 2 crawler thumbnails (`e522b527…jpg` and `f2734ff5…jpg`), 1 status tag and 600 loaded notes. The saved record held 5,542 sites, 5,000 events and 620 parsed notes. After a plain reload (no ↻ Live) the page read “Live (saved) · fetched Dec 26, 08:24 AM · 801 families · 1,273 versions” with the same 2 thumbnails (same URLs), the same 1 status tag, the same 600 notes, and the Volunteer pane showed “5,542 sites loaded · 4,956 with live file lists · 579 waiting in the queue”. Page overflow 0 at 390 and 320, Volunteer pane overflow 0 at 320.
+- **One copy replaced:** after another ↻ Live, the `NsIndexLive01` `live` store held only the single key `last`, with a newer fetch time and 5,542 sites.
+- **Target choice:** with “Any site off the queue” the queue was 579 waiting (computed from the same rules in the page: 579). With “Only sites with no description yet” the queue was 353 waiting; the page-side count of eligible sites with `siteNeedsDescription` true was also 353, so described sites were skipped. The choice was saved in `nsiteVolPrefs` (`"target":"none"`) and was still selected after a reload; the queue read “353 waiting · target: only sites with no description yet”.
+- **Store failure:** a fresh tab with `indexedDB.open` made to throw showed “Cached · 717 families · 1,084 versions” with no page error and no console error.
+- Screenshot `docs/screenshots/nsite-index-live-saved-target-preview-320.png` shows the Volunteer pane at 320 after the saved-live restore with the “Only sites with no description yet” count.
+- Could not check: a real Quick Scan or Site Scan run with the new target (no volunteer note was posted), a real phone or screen reader, and a store failure during the Live save itself (only the load fallback was tried).
+
+### Branch and deploy
+
+- Work is on branch `freebuff/nsite-crawler`; `main` stays at `91ba026`. No push to `main`, no pull request, no merge, no tag, no release. Production was not deployed; the crawler, relays and workflow were not changed.
+- Preview deploy: `nsite-index-live-saved-target-preview-20261226a` (deploy id `41f10d63-1810-4795-8d0e-3cf87e8bf3f0`).
+
