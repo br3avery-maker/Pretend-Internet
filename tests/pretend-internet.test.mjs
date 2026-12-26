@@ -309,6 +309,80 @@ test('Nsite Index row descriptions prefer the site, then volunteer, then crawler
   assert.equal(nsiteCore.pickFamilyDescription(family, (k) => (k === site.key ? [craw] : [])).by, 'crawler');
 });
 
+test('Nsite Index missing descriptions and whole-index export cover every record and family', () => {
+  const site = (over = {}) => ({
+    key: 'k' + Math.random(), id: 'id' + Math.random(), pubkey: 'a'.repeat(64), title: 'Site', time: 100,
+    fp: '', source: '', description: '', npub: 'npub1test', d: '', ...over,
+  });
+  const a = site({ key: 'a'.repeat(64) + ':alpha', id: '1'.repeat(64), title: 'Plain', time: 10, d: 'alpha', npub: 'npub1plain', fp: '1'.repeat(64) });
+  const b = site({ key: 'b'.repeat(64) + ':beta', id: '2'.repeat(64), title: 'Own Words', time: 20, d: 'beta', description: 'This site says what it is.', npub: 'npub1own', fp: '2'.repeat(64) });
+  const c = site({ key: 'c'.repeat(64) + ':gamma', id: '3'.repeat(64), title: 'Vol Note', time: 30, d: 'gamma', npub: 'npub1vol', fp: '3'.repeat(64) });
+  const volTpl = nsiteCore.buildNoteTemplate({
+    site: { key: c.key, d: c.d, fp: c.fp }, event: { id: '3'.repeat(64), kind: 35128, pubkey: c.pubkey },
+    page: { title: 'Vol Note', description: 'Volunteer words from the page metadata.', descriptionSource: 'meta-description' },
+    bytes: 100, ms: 1, createdAt: 50,
+  });
+  const vol = nsiteCore.parseNoteEvent({ ...volTpl, id: '4'.repeat(64), pubkey: 'c'.repeat(64) });
+  const shot = { url: 'https://blossom.ditto.pub/' + 'b'.repeat(64) + '.jpg', sha256: 'b'.repeat(64), w: 390, h: 844, bytes: 900, mime: 'image/jpeg' };
+  const crawlTpl = nsiteCore.buildCrawlerTemplate({
+    site: { key: a.key, d: a.d, fp: a.fp }, event: { id: a.id, kind: 35128, pubkey: a.pubkey },
+    page: { title: 'Plain', description: 'Crawler words from the rendered page.', descriptionSource: 'page-text' },
+    screenshot: shot, loadOk: true, loadStatus: 'loaded', filesRead: ['/index.html'], bytes: 80, ms: 500, createdAt: 60,
+  });
+  const craw = nsiteCore.parseNoteEvent({ ...crawlTpl, id: '5'.repeat(64), pubkey: 'd'.repeat(64) });
+  const lookup = (key) => (key === a.key ? [craw] : key === c.key ? [vol] : []);
+
+  assert.equal(nsiteCore.siteNeedsDescription(a, [craw]), false, 'crawler row description counts');
+  assert.equal(nsiteCore.siteNeedsDescription(c, [vol]), false, 'volunteer row description counts');
+  assert.equal(nsiteCore.siteNeedsDescription(b, []), false, 'site-declared description counts');
+  assert.equal(nsiteCore.siteNeedsDescription(a, []), true, 'a site with no description needs one');
+  const { families } = nsiteCore.buildFamilies([a, b, c]);
+  const famOf = (key) => families.find((f) => f.versions.some((v) => v.key === key));
+  assert.equal(nsiteCore.familyNeedsDescription(famOf(a.key), lookup), false);
+  assert.equal(nsiteCore.familyNeedsDescription(famOf(b.key), lookup), false);
+  const lonely = { key: 'z'.repeat(64) + ':z', id: '9'.repeat(64), pubkey: 'a'.repeat(64), title: 'Lonely', time: 5, fp: '', source: '', description: '', npub: 'npub1lone', d: 'z' };
+  assert.equal(nsiteCore.siteNeedsDescription(lonely, []), true);
+  assert.equal(nsiteCore.familyNeedsDescription({ id: 't:lonely', title: 'Lonely', versions: [lonely] }, () => []), true, 'family with no description needs one');
+
+  const out = nsiteCore.buildExport([a, b, c], lookup, { exportedAt: '2026-12-26T00:00:00.000Z', isDownloaded: (v) => v.key === b.key });
+  assert.equal(out.schema, 'pretend-internet.nsite-index-export.v1');
+  assert.equal(out.exportedAt, '2026-12-26T00:00:00.000Z');
+  assert.deepEqual([out.counts.records, out.counts.families, out.counts.downloaded], [3, 3, 1]);
+  assert.deepEqual(out.records.map((r) => r.name), ['Vol Note', 'Own Words', 'Plain'], 'records stay newest first');
+  const ra = out.records.find((r) => r.name === 'Plain');
+  assert.equal(ra.d, 'alpha');
+  assert.equal(ra.authorNpub, 'npub1plain');
+  assert.equal(ra.date, '1970-01-01T00:00:10.000Z');
+  assert.equal(ra.rowDescription, 'Crawler words from the rendered page.');
+  assert.equal(ra.rowDescriptionSource, 'crawler');
+  assert.equal(ra.loadState, 'loaded');
+  assert.equal(ra.screenshotSha256, shot.sha256);
+  assert.equal(ra.downloaded, false);
+  const rb = out.records.find((r) => r.name === 'Own Words');
+  assert.equal(rb.declaredDescription, 'This site says what it is.');
+  assert.equal(rb.rowDescriptionSource, 'site');
+  assert.equal(rb.loadState, 'none');
+  assert.equal(rb.downloaded, true);
+  const rc = out.records.find((r) => r.name === 'Vol Note');
+  assert.equal(rc.rowDescription, 'Volunteer words from the page metadata.');
+  assert.equal(rc.rowDescriptionSource, 'volunteer');
+  const famB = out.families.find((f) => f.name === 'Own Words');
+  assert.equal(famB.versionCount, 1);
+  assert.equal(famB.versions.length, 1);
+  assert.equal(famB.versions[0].name, 'Own Words');
+  assert.equal(famB.declaredDescription, 'This site says what it is.');
+  assert.deepEqual(famB.authorNpubs, [b.pubkey]);
+  const famA = out.families.find((f) => f.name === 'Plain');
+  assert.equal(famA.rowDescriptionSource, 'crawler');
+  assert.equal(famA.screenshotSha256, shot.sha256);
+  const csv = nsiteCore.exportToCsv(out);
+  const lines = csv.trim().split('\r\n');
+  assert.equal(lines.length, 4, 'CSV header plus one row per record');
+  assert.match(lines[0], /^familyId,familyName,familyVersionCount,recordId,name,d,authorNpub,date,declaredDescription,rowDescription,rowDescriptionSource,loadState,screenshotSha256,downloaded$/);
+  assert.ok(lines.some((l) => l.includes('Plain') && l.includes('crawler') && l.includes(shot.sha256)));
+  assert.equal(JSON.parse(JSON.stringify(out)).counts.records, 3, 'export is valid JSON');
+});
+
 test('Nsite Index upload authorization template is a kind 24242 upload tag', () => {
   const tpl = nsiteCore.buildUploadAuthTemplate({ sha256: 'A'.repeat(64), createdAt: 1000, ttl: 300 });
   assert.equal(tpl.kind, 24242);

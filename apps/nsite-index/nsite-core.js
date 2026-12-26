@@ -637,6 +637,144 @@
     return map;
   }
 
+  // A family or site needs a description when it shows no site-declared
+  // description and no volunteer or crawler row description.
+  function siteNeedsDescription(site, notes) {
+    return !pickRowDescription(site, notes).text;
+  }
+
+  function familyNeedsDescription(family, noteLookup) {
+    return !pickFamilyDescription(family, noteLookup).text;
+  }
+
+  function descriptionSource(rd) {
+    if (!rd || !rd.text) return 'none';
+    return rd.by === 'volunteer' ? 'volunteer' : rd.by === 'crawler' ? 'crawler' : 'site';
+  }
+
+  function crawlerState(notes) {
+    var craw = summarizeCrawler(notes);
+    var load = craw && craw.load ? craw.load : null;
+    return {
+      loadState: load ? (load.ok ? 'loaded' : 'failed') : 'none',
+      screenshotSha256: craw && craw.screenshot ? craw.screenshot.sha256 : ''
+    };
+  }
+
+  function isoDate(seconds) {
+    var n = Number(seconds);
+    return new Date((Number.isFinite(n) ? n : 0) * 1000).toISOString();
+  }
+
+  var EXPORT_SCHEMA = 'pretend-internet.nsite-index-export.v1';
+
+  // Whole-index export: every record and family the page holds, whatever the
+  // current filters are. notesLookup(key) returns the parsed notes for a site.
+  function buildExport(sites, noteLookup, opts) {
+    opts = opts || {};
+    var list = Array.isArray(sites) ? sites.filter(Boolean) : [];
+    var lookup = typeof noteLookup === 'function' ? noteLookup : function (k) { return (noteLookup && noteLookup[k]) || []; };
+    var isDownloaded = typeof opts.isDownloaded === 'function' ? opts.isDownloaded : function () { return false; };
+    var built = buildFamilies(list);
+    function notesOf(key) {
+      var ns = lookup(key);
+      return Array.isArray(ns) ? ns : [];
+    }
+    function recordOut(v) {
+      var ns = notesOf(v.key);
+      var rd = pickRowDescription(v, ns);
+      var st = crawlerState(ns);
+      return {
+        id: String(v.id || ''),
+        key: String(v.key || ''),
+        familyId: built.bySiteKey[v.key] || '',
+        name: tidy(v.title),
+        d: String(v.d || ''),
+        authorNpub: String(v.npub || ''),
+        authorPubkey: pkOf(v),
+        date: isoDate(v.time),
+        url: String(v.url || ''),
+        status: String(v.status || ''),
+        declaredDescription: tidy(v.description),
+        rowDescription: rd.text || '',
+        rowDescriptionSource: descriptionSource(rd),
+        loadState: st.loadState,
+        screenshotSha256: st.screenshotSha256,
+        downloaded: Boolean(isDownloaded(v))
+      };
+    }
+    var records = list.slice().sort(function (a, b) {
+      return (Number(b.time) - Number(a.time)) || String(a.title).localeCompare(String(b.title)) || String(a.key).localeCompare(String(b.key));
+    }).map(recordOut);
+    var byKey = {};
+    records.forEach(function (rec) { byKey[rec.key] = rec; });
+    var families = built.families.map(function (f) {
+      var rd = pickFamilyDescription(f, lookup);
+      var all = [];
+      f.versions.forEach(function (v) { all = all.concat(notesOf(v.key)); });
+      var st = crawlerState(all);
+      var declared = '';
+      for (var i = 0; i < f.versions.length && !declared; i++) declared = tidy(f.versions[i].description);
+      var out = {
+        id: f.id,
+        name: tidy(f.title),
+        base: f.base || '',
+        authorNpubs: f.authors.slice(),
+        date: isoDate(f.newest.time),
+        versionCount: f.count,
+        declaredDescription: declared,
+        rowDescription: rd.text || '',
+        rowDescriptionSource: descriptionSource(rd),
+        loadState: st.loadState,
+        screenshotSha256: st.screenshotSha256,
+        downloaded: false,
+        versions: f.versions.map(function (v) { return byKey[v.key] || recordOut(v); })
+      };
+      out.downloaded = out.versions.some(function (v) { return v.downloaded; });
+      return out;
+    });
+    families.sort(function (a, b) {
+      return (Date.parse(b.date) - Date.parse(a.date)) || String(a.name).localeCompare(String(b.name)) || String(a.id).localeCompare(String(b.id));
+    });
+    return {
+      schema: EXPORT_SCHEMA,
+      exportedAt: opts.exportedAt || new Date().toISOString(),
+      notice: 'Whole index held by the page at export time. Search and filters do not limit this export.',
+      counts: {
+        records: records.length,
+        families: families.length,
+        downloaded: records.filter(function (r) { return r.downloaded; }).length
+      },
+      records: records,
+      families: families
+    };
+  }
+
+  var CSV_COLUMNS = ['familyId', 'familyName', 'familyVersionCount', 'recordId', 'name', 'd', 'authorNpub', 'date', 'declaredDescription', 'rowDescription', 'rowDescriptionSource', 'loadState', 'screenshotSha256', 'downloaded'];
+
+  function csvCell(value) {
+    var s = value == null ? '' : String(value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportToCsv(data) {
+    var famById = {};
+    ((data && data.families) || []).forEach(function (f) { famById[f.id] = f; });
+    var lines = [CSV_COLUMNS.join(',')];
+    ((data && data.records) || []).forEach(function (r) {
+      var f = famById[r.familyId] || {};
+      lines.push([
+        r.familyId, f.name || '', f.versionCount == null ? '' : f.versionCount,
+        r.id, r.name, r.d, r.authorNpub, r.date, r.declaredDescription,
+        r.rowDescription, r.rowDescriptionSource, r.loadState, r.screenshotSha256,
+        r.downloaded ? 'true' : 'false'
+      ].map(csvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   return {
     RELAYS: RELAYS,
     RECORD_KIND: RECORD_KIND,
@@ -663,6 +801,13 @@
     summarizeNotes: summarizeNotes,
     summarizeCrawler: summarizeCrawler,
     pickRowDescription: pickRowDescription,
-    pickFamilyDescription: pickFamilyDescription
+    pickFamilyDescription: pickFamilyDescription,
+    ownDescription: ownDescription,
+    siteNeedsDescription: siteNeedsDescription,
+    familyNeedsDescription: familyNeedsDescription,
+    descriptionSource: descriptionSource,
+    EXPORT_SCHEMA: EXPORT_SCHEMA,
+    buildExport: buildExport,
+    exportToCsv: exportToCsv
   };
 });

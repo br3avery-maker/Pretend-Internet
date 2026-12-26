@@ -106,6 +106,10 @@ grep -Fq 'pickRowDescription' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'Index crawler observation' dist/apps/nsite-index/index.html
 grep -Fq 'by the index crawler' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'npub1mlq2p22gphrz32krkhh8905ezf0ngqashpul85a0dzwsh3mxvq8qg8f2rt' dist/apps/nsite-index/nsite-core.js
+grep -Fq 'Needs a description first' dist/apps/nsite-index/index.html
+grep -Fq 'id=exportBtn' dist/apps/nsite-index/index.html
+grep -Fq 'id=famActions' dist/apps/nsite-index/index.html
+grep -Fq 'buildExport' dist/apps/nsite-index/nsite-core.js
 grep -Fq 'id="help"' dist/templates/mini-app/index.html
 grep -Fq '[data-skin="daylight"]' dist/templates/mini-app/skin.css
 grep -Fq '"status": "wip"' dist/templates/mini-app/app.json
